@@ -187,7 +187,7 @@
           video: {
             src: "Proyectos/APP%20despues.mp4",
             orientation: "portrait",
-            caption: "demo. 01 — recorrido funcional original de la aplicación Después (incluye modo discreto)"
+            caption: "demo. 01 — video de demostración original de la aplicación Después"
           },
           /* Si agregás una imagen de referencia de Después en Proyectos/, completá heroImage: { src, alt, caption } */
           heroImage: null
@@ -243,7 +243,7 @@
           video: {
             src: "Proyectos/APP%20chequeate.mp4",
             orientation: "landscape",
-            caption: "demo. 01 — recorrido funcional original de la plataforma Chequeate (dashboard, QR médico, calendario, SOS y modo oscuro)"
+            caption: "demo. 01 — video de demostración original de la plataforma Chequeate"
           },
           /* Si agregás una imagen de referencia de Chequeate en Proyectos/, completá heroImage: { src, alt, caption } */
           heroImage: null
@@ -314,7 +314,7 @@
           video: {
             src: "Proyectos/Estamossanandoweb.mp4",
             orientation: "landscape",
-            caption: "demo. 01 — recorrido real por el sitio web (modo oscuro, podcast, historia, guía gratuita y apoyo)"
+            caption: "demo. 01 — recorrido original por el sitio web"
           }
         },
         cta: {
@@ -348,12 +348,12 @@
         id: "av-01",
         num: "AV.01",
         size: "featured", // "featured" | "wide" | "standard"
-        title: "Spot Publicitario — Doná x Vida",
-        category: "SPOT PUBLICITARIO / PUBLICIDAD SOCIAL",
-        year: "2026",
-        duration: "01:23",
+        title: "Spot publicitario — Doná x Vida",
+        category: "SPOT PUBLICITARIO",
+        year: "",
+        duration: "01:24",
         description:
-          "Spot de publicidad social centrado en la donación voluntaria de sangre (“10 minutos de tu tiempo valen una vida”), realizado en el marco del Taller de Producción Audiovisual III (Tecnicatura en Producción de Contenidos para la Comunicación — UNLaM).",
+          "[ DESCRIPCIÓN POR COMPLETAR ]",
         role: "[ POR COMPLETAR ]",
         toolkit: [],
         video: {
