@@ -17,11 +17,15 @@
   var touched = false; // el usuario ya interactuó con el input
   var MAX_LINES = 40;
 
+  var digitalCount = (window.NellData && window.NellData.digitalProjects) ? window.NellData.digitalProjects.length : 5;
+  var avCount = (window.NellData && window.NellData.audiovisualProjects) ? window.NellData.audiovisualProjects.length : 1;
+
   var DIRS = [
-    { n: "01", id: "projects", label: "PROJECTS", d: "4 files" },
-    { n: "02", id: "disciplines", label: "DISCIPLINES", d: "2 modules" },
-    { n: "03", id: "about", label: "ABOUT", d: "whoami" },
-    { n: "04", id: "contact", label: "CONTACT", d: "transmit.exe" }
+    { n: "01", id: "projects", label: "PROJECTS", d: digitalCount + " files", aliases: ["1", "01", "projects"] },
+    { n: "06", id: "audiovisual", label: "AUDIOVISUAL", d: avCount + (avCount === 1 ? " piece" : " pieces"), aliases: ["6", "06", "av", "audiovisual", "audiovisual-projects"] },
+    { n: "02", id: "disciplines", label: "DISCIPLINES", d: "2 modules", aliases: ["2", "02", "disciplines"] },
+    { n: "03", id: "about", label: "ABOUT", d: "whoami", aliases: ["3", "03", "about"] },
+    { n: "04", id: "contact", label: "CONTACT", d: "transmit.exe", aliases: ["4", "04", "contact"] }
   ];
 
   /* ---------- helpers de salida ---------- */
@@ -69,14 +73,14 @@
     arg = (arg || "").toLowerCase().replace(/^~?\/?(nellcstudio\/)?/, "").replace(/\/$/, "");
     for (var i = 0; i < DIRS.length; i++) {
       var d = DIRS[i];
-      if (arg === d.id || arg === d.n || arg === String(i + 1) || arg === d.label.toLowerCase()) return d;
+      if (arg === d.id || arg === d.n || arg === d.label.toLowerCase() || (d.aliases && d.aliases.indexOf(arg) !== -1)) return d;
     }
     return null;
   }
 
   function listDirs() {
     DIRS.forEach(dirLink);
-    res("tip: cd <dir> · open <1-4> · help");
+    res("tip: cd <dir> · open <1-" + digitalCount + "> · help");
   }
 
   var COMMANDS = {
@@ -84,8 +88,8 @@
       res(
         [
           "explore        listar directorios",
-          "cd <dir>       ir a projects | disciplines | about | contact",
-          "open <1-4>     abrir un proyecto",
+          "cd <dir>       ir a projects | audiovisual | disciplines | about | contact",
+          "open <1-" + digitalCount + ">     abrir un proyecto digital (6 = audiovisual)",
           "whoami         quién está detrás",
           "instagram      abrir @nellcstudio",
           "clear          limpiar la terminal",
@@ -113,7 +117,7 @@
       setTimeout(function () { location.reload(); }, 450);
     },
     cd: function (arg) {
-      if (!arg) return res("uso: cd <projects|disciplines|about|contact>", true);
+      if (!arg) return res("uso: cd <projects|audiovisual|disciplines|about|contact>", true);
       var d = findDir(arg);
       if (!d) return res("cd: no such directory: " + arg.slice(0, 40), true);
       res("navegando a ~/nellcstudio/" + d.id + " ...");
@@ -121,10 +125,16 @@
     },
     open: function (arg) {
       var n = parseInt(arg, 10);
-      if (!(n >= 1 && n <= 4)) return res("uso: open <1-4>", true);
-      res("abriendo project-0" + n + " ...");
+      if (n === 6 || (arg || "").toLowerCase() === "audiovisual") {
+        res("abriendo ~/nellcstudio/audiovisual ...");
+        if (Nell.goTo) Nell.goTo("audiovisual");
+        return;
+      }
+      if (!(n >= 1 && n <= digitalCount)) return res("uso: open <1-" + digitalCount + "> (o 6 para audiovisual)", true);
+      var id = "project-" + (n < 10 ? "0" + n : n);
+      res("abriendo " + id + " ...");
       if (Nell.goTo) Nell.goTo("projects");
-      if (Nell.openNode) Nell.openNode("project-0" + n, true);
+      if (Nell.openNode) Nell.openNode(id, true);
     }
   };
 

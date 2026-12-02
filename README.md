@@ -4,40 +4,29 @@ Portfolio estático (HTML + CSS + JS vanilla, sin dependencias ni build). Abrí 
 
 ```
 index.html
-css/   fonts · tokens · base · boot · layout · components
-js/    boot (intro) · ui (acordeones, nav, reveal) · terminal (prompt) · contact (form)
-fonts/ README con instrucciones para CY Grotesk STD e Inter
+css/       fonts · tokens · base · boot · layout · components · projects
+js/        boot · projects-data · projects-render · ui · terminal · contact
+Proyectos/ imágenes y videos originales de los proyectos
+fonts/     README con instrucciones para CY Grotesk STD e Inter
 ```
 
-## Cosas para completar
+## Cómo agregar o editar proyectos
+
+Todos los proyectos se administran desde `js/projects-data.js` (sin tocar el HTML ni reconstruir componentes):
+
+- **Proyectos digitales (`digitalProjects`)**: orden actual `01` No te rindas, `02` Proyecto Castor, `03` Después, `04` Chequeate, `05` Estamos Sanando. Cada entrada admite `layout` (`transmedia-game`, `newsgame-editorial`, `mobile-app-demo`, `desktop-app-demo`, `web-case-study`), `media`, `problem`, `process`, `features`, `siteSections`, `role`, `methodology`, `toolkit` y `cta`.
+- **Proyectos audiovisuales (`audiovisualProjects`)**: sección independiente `06 / Audiovisual Projects` con grilla modular (`size: "featured" | "wide" | "standard"`). Al sumar nuevas categorías, los filtros por categoría se activan automáticamente.
+
+## Cosas para completar cuando quieras
 
 | Qué | Dónde |
 |---|---|
-| Nombre, descripción, imágenes, tools y participación de **APP 01 / APP 02** | `index.html` → `#project-01`, `#project-02` |
-| Tools y participación de **Castor** y **No te rindas**; enlace de No te rindas (si existe) | `#project-03`, `#project-04` |
-| Imágenes reales | Reemplazar `<figure class="shot">…</figure>` por `<img src="assets/projects/x.webp" width height alt loading="lazy" decoding="async">` |
-| Tipografías | `fonts/README.md` y `css/fonts.css` |
-| Servicio del formulario | atributo `data-endpoint` de `<form id="contactForm">` |
+| Imágenes de referencia opcionales para **Después** y **Chequeate** | `Proyectos/` + campo `media.heroImage` en `js/projects-data.js` |
+| Rol / créditos específicos del spot **Doná x Vida** | `audiovisualProjects[0].role` en `js/projects-data.js` |
+| Tipografías CY Grotesk STD e Inter | `fonts/README.md` y `css/fonts.css` |
+| Servicio del formulario | atributo `data-endpoint` de `<form id="contactForm">` en `index.html` |
 | `canonical`, `og:url`, `og:image` | `<head>` de `index.html` cuando exista el dominio |
-
-Los campos pendientes se muestran como `[ POR COMPLETAR ]`: no se inventó ningún dato.
-
-## Formulario
-
-Mientras `data-endpoint=""` esté vacío el formulario **no envía nada** y lo informa (error 503 + link a Instagram). Para conectarlo, pegá la URL de un servicio que acepte `POST` con JSON, por ejemplo Formspree (`https://formspree.io/f/xxxx`) o Web3Forms. Solo muestra “mensaje transmitido” si el servidor responde con éxito. Incluye honeypot anti-spam.
-
-## Intro (boot)
-
-| Situación | Resultado |
-|---|---|
-| Primera visita | Secuencia completa (~4.5 s) |
-| Visita posterior (localStorage `nell:boot`) | Versión rápida (~2 s) |
-| Misma sesión (sessionStorage `nell:session`), URL con `#sección` | No se muestra |
-| `prefers-reduced-motion` | No se muestra |
-| `?intro=replay` o comando `replay` en el prompt | Fuerza la secuencia completa |
-
-`SKIP INTRO`, tecla `Esc`, o tabular fuera del botón, la omiten. El contenido de la página siempre está en el DOM, no se oculta ni se bloquea.
 
 ## Prompt del hero
 
-Comandos: `help`, `explore`, `cd <dir>`, `open <1-4>`, `whoami`, `instagram`, `clear`, `replay`.
+Comandos disponibles: `help`, `explore`, `cd <projects|audiovisual|disciplines|about|contact>`, `open <1-5>` (o `6` para audiovisual), `whoami`, `instagram`, `clear`, `replay`.

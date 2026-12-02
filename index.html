@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Nellcstudio® — Ludonarrativas digitales y producción de contenidos | Antonella Costa</title>
-  <meta name="description" content="Nellcstudio® es un estudio creativo independiente de Buenos Aires dirigido por Antonella Costa. Diseño de ludonarrativas digitales y producción de contenidos para la comunicación. Ideas que se cuentan. Experiencias que se juegan.">
+  <title>Nellcstudio® — Experiencias interactivas, ludonarrativas digitales y diseño web | Antonella Costa</title>
+  <meta name="description" content="Nellcstudio® es un estudio creativo independiente de Buenos Aires dirigido por Antonella Costa. Diseño de ludonarrativas digitales, game design, newsgaming, productos digitales, diseño web y producción audiovisual.">
   <meta name="author" content="Antonella Costa">
   <meta name="theme-color" content="#101010">
   <meta name="color-scheme" content="dark">
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Nellcstudio®">
   <meta property="og:locale" content="es_AR">
   <meta property="og:title" content="Nellcstudio® — Ideas que se cuentan. Experiencias que se juegan.">
-  <meta property="og:description" content="Diseño de ludonarrativas digitales y producción de contenidos para la comunicación. Estudio creativo independiente · Buenos Aires.">
+  <meta property="og:description" content="Experiencias interactivas, ludonarrativas digitales, productos digitales, diseño web y producción audiovisual. Estudio creativo independiente · Buenos Aires.">
   <meta name="twitter:card" content="summary">
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101010'/%3E%3Cpath d='M7 9l8 7-8 7' fill='none' stroke='%23ff62b4' stroke-width='3'/%3E%3Crect x='17' y='21' width='9' height='3' fill='%23ff6500'/%3E%3C/svg%3E">
@@ -46,16 +46,32 @@
   <link rel="stylesheet" href="css/boot.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/projects.css">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Nellcstudio",
-    "description": "Estudio creativo independiente. Diseño de ludonarrativas digitales y producción de contenidos para la comunicación.",
-    "founder": { "@type": "Person", "name": "Antonella Costa", "jobTitle": "Fundadora y directora creativa" },
-    "address": { "@type": "PostalAddress", "addressLocality": "Buenos Aires", "addressCountry": "AR" },
-    "sameAs": ["https://www.instagram.com/nellcstudio/"]
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "Nellcstudio",
+        "description": "Estudio creativo independiente especializado en diseño de ludonarrativas digitales, experiencias interactivas, productos digitales, diseño web y producción audiovisual.",
+        "founder": { "@type": "Person", "name": "Antonella Costa", "jobTitle": "Fundadora y directora creativa" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Buenos Aires", "addressCountry": "AR" },
+        "sameAs": ["https://www.instagram.com/nellcstudio/"]
+      },
+      {
+        "@type": "ItemList",
+        "name": "Portfolio — Nellcstudio",
+        "itemListElement": [
+          { "@type": "CreativeWork", "position": 1, "name": "No te rindas", "url": "https://www.noterindasgame.com/", "genre": "Gamification / Transmedia / Game Design" },
+          { "@type": "CreativeWork", "position": 2, "name": "Proyecto Castor", "url": "https://castor2.vercel.app/", "genre": "Newsgaming / Interactive Narrative / Game Design" },
+          { "@type": "CreativeWork", "position": 3, "name": "Después", "url": "https://despues20.vercel.app/", "genre": "Digital Product / Interactive Design / Social Impact" },
+          { "@type": "CreativeWork", "position": 4, "name": "Chequeate", "url": "https://chequeate201.vercel.app/", "genre": "Digital Health / Healthcare / Interactive Design" },
+          { "@type": "CreativeWork", "position": 5, "name": "Estamos Sanando", "url": "https://estamossanando.com.ar/", "genre": "Web Design / Digital Communication / Content Experience" }
+        ]
+      }
+    ]
   }
   </script>
 </head>
@@ -161,148 +177,42 @@
           <p class="sec__path mono"><span class="pink">01</span> / <span class="dim">~/nellcstudio/</span>projects</p>
           <h2 class="sec__title" id="projects-title">Projects</h2>
           <p class="sec__cmd mono" aria-hidden="true"><span class="pink">$</span> <span data-type="ls -la ./projects">ls -la ./projects</span><span class="caret caret--orange"></span></p>
-          <p class="sec__count mono dim">04 FILES</p>
+          <p class="sec__count mono dim" id="projectsCount">05 FILES + 01 DIR</p>
         </header>
 
-        <div class="nodes" data-accordion data-single>
+        <!-- Renderizado dinámicamente desde js/projects-data.js + js/projects-render.js -->
+        <div class="nodes" id="projectsList" data-accordion data-single>
+          <noscript>
+            <ul class="noscript-list mono">
+              <li>01 / NO TE RINDAS — Gamification / Transmedia / Game Design · <a href="https://www.noterindasgame.com/" target="_blank" rel="noopener noreferrer">noterindasgame.com</a></li>
+              <li>02 / PROYECTO CASTOR — Newsgaming / Interactive Narrative · <a href="https://castor2.vercel.app/" target="_blank" rel="noopener noreferrer">castor2.vercel.app</a></li>
+              <li>03 / DESPUÉS — Digital Product / Social Impact · <a href="https://despues20.vercel.app/" target="_blank" rel="noopener noreferrer">despues20.vercel.app</a></li>
+              <li>04 / CHEQUEATE — Digital Health / Interactive Design · <a href="https://chequeate201.vercel.app/" target="_blank" rel="noopener noreferrer">chequeate201.vercel.app</a></li>
+              <li>05 / ESTAMOS SANANDO — Web Design / Digital Communication · <a href="https://estamossanando.com.ar/" target="_blank" rel="noopener noreferrer">estamossanando.com.ar</a></li>
+            </ul>
+          </noscript>
+        </div>
+      </div>
+    </section>
 
-          <!-- ===== 01 — APP 01 ===== -->
-          <article class="node reveal" id="project-01">
-            <h3 class="node__head">
-              <button class="node__toggle" type="button" id="p01-btn" aria-expanded="false" aria-controls="p01-panel">
-                <span class="node__num">01</span>
-                <span class="node__title">APP 01</span>
-                <span class="node__cat mono">APLICACIÓN DIGITAL</span>
-                <span class="node__state mono" aria-hidden="true"><span class="s-closed">[CLOSED]</span><span class="s-open">[OPEN]</span></span>
-              </button>
-            </h3>
-            <div class="node__panel" id="p01-panel" role="region" aria-labelledby="p01-btn">
-              <div class="node__inner">
-                <div class="proj">
-                  <div class="proj__media">
-                    <!-- Reemplazar por: <img src="assets/projects/app-01.webp" width="1600" height="1000" alt="…" loading="lazy" decoding="async"> -->
-                    <figure class="shot"><div class="shot__ph" role="img" aria-label="Imagen pendiente de APP 01"><span>APP01_01.png</span><span>PENDING</span></div><figcaption class="mono dim">fig. 01 — captura pendiente</figcaption></figure>
-                  </div>
-                  <div class="proj__info">
-                    <p class="proj__desc">Aplicación digital. <span class="pending-inline">Nombre y descripción por completar.</span></p>
-                    <dl class="meta">
-                      <div><dt class="mono">TOOLS</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                      <div><dt class="mono">ROLE</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                      <div><dt class="mono">LINK</dt><dd class="pending">[ SIN ENLACE POR AHORA ]</dd></div>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
+    <!-- ===================== 06 / AUDIOVISUAL PROJECTS ===================== -->
+    <section class="sec sec--av" id="audiovisual" aria-labelledby="audiovisual-title">
+      <div class="wrap">
+        <header class="sec__head reveal">
+          <p class="sec__path mono"><span class="pink">06</span> / <span class="dim">~/nellcstudio/</span>audiovisual</p>
+          <h2 class="sec__title" id="audiovisual-title">Audiovisual Projects</h2>
+          <p class="sec__sub">Producción audiovisual, narrativa y comunicación.</p>
+          <p class="sec__cmd mono" aria-hidden="true"><span class="pink">$</span> <span data-type="ls -la ./audiovisual">ls -la ./audiovisual</span><span class="caret caret--orange"></span></p>
+          <p class="sec__count mono dim" id="avCount">01 PIECE</p>
+        </header>
 
-          <!-- ===== 02 — APP 02 ===== -->
-          <article class="node reveal" id="project-02">
-            <h3 class="node__head">
-              <button class="node__toggle" type="button" id="p02-btn" aria-expanded="false" aria-controls="p02-panel">
-                <span class="node__num">02</span>
-                <span class="node__title">APP 02</span>
-                <span class="node__cat mono">APLICACIÓN DIGITAL</span>
-                <span class="node__state mono" aria-hidden="true"><span class="s-closed">[CLOSED]</span><span class="s-open">[OPEN]</span></span>
-              </button>
-            </h3>
-            <div class="node__panel" id="p02-panel" role="region" aria-labelledby="p02-btn">
-              <div class="node__inner">
-                <div class="proj">
-                  <div class="proj__media">
-                    <figure class="shot"><div class="shot__ph" role="img" aria-label="Imagen pendiente de APP 02"><span>APP02_01.png</span><span>PENDING</span></div><figcaption class="mono dim">fig. 01 — captura pendiente</figcaption></figure>
-                  </div>
-                  <div class="proj__info">
-                    <p class="proj__desc">Segunda aplicación digital. <span class="pending-inline">Nombre y descripción por completar.</span></p>
-                    <dl class="meta">
-                      <div><dt class="mono">TOOLS</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                      <div><dt class="mono">ROLE</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                      <div><dt class="mono">LINK</dt><dd class="pending">[ SIN ENLACE POR AHORA ]</dd></div>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
+        <div class="av-scopes reveal" id="avScopes" aria-label="Formatos audiovisuales"></div>
 
-          <!-- ===== 03 — PROYECTO CASTOR ===== -->
-          <article class="node reveal" id="project-03">
-            <h3 class="node__head">
-              <button class="node__toggle" type="button" id="p03-btn" aria-expanded="false" aria-controls="p03-panel">
-                <span class="node__num">03</span>
-                <span class="node__title">PROYECTO CASTOR</span>
-                <span class="node__cat mono">NEWSGAMING</span>
-                <span class="node__state mono" aria-hidden="true"><span class="s-closed">[CLOSED]</span><span class="s-open">[OPEN]</span></span>
-              </button>
-            </h3>
-            <div class="node__panel" id="p03-panel" role="region" aria-labelledby="p03-btn">
-              <div class="node__inner">
-                <div class="proj">
-                  <div class="proj__media">
-                    <figure class="shot"><div class="shot__ph" role="img" aria-label="Captura pendiente de Proyecto Castor"><span>CASTOR_01.png</span><span>PENDING</span></div><figcaption class="mono dim">fig. 01 — captura pendiente</figcaption></figure>
-                  </div>
-                  <div class="proj__info">
-                    <p class="proj__desc">Newsgame sobre la introducción de castores en Tierra del Fuego. Una experiencia interactiva que aborda un acontecimiento histórico y ambiental a través de mecánicas de videojuego.</p>
-                    <dl class="meta">
-                      <div><dt class="mono">TOOLS</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                      <div><dt class="mono">ROLE</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                      <div><dt class="mono">LINK</dt><dd><a class="ext" href="https://castor2.vercel.app/" target="_blank" rel="noopener noreferrer">castor2.vercel.app<span class="sr-only"> (se abre en una pestaña nueva)</span></a></dd></div>
-                    </dl>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- ===== 04 — NO TE RINDAS ===== -->
-          <article class="node reveal" id="project-04">
-            <h3 class="node__head">
-              <button class="node__toggle" type="button" id="p04-btn" aria-expanded="false" aria-controls="p04-panel">
-                <span class="node__num">04</span>
-                <span class="node__title">NO TE RINDAS</span>
-                <span class="node__cat mono">GAMIFICATION / TRANSMEDIA</span>
-                <span class="node__state mono" aria-hidden="true"><span class="s-closed">[CLOSED]</span><span class="s-open">[OPEN]</span></span>
-              </button>
-            </h3>
-            <div class="node__panel" id="p04-panel" role="region" aria-labelledby="p04-btn">
-              <div class="node__inner">
-                <div class="proj proj--wide">
-                  <div class="proj__info proj__info--lead">
-                    <p class="proj__desc">Videojuego runner inspirado en la vida universitaria de la Universidad Nacional de La Matanza. Su objetivo es incentivar la continuidad de los estudiantes en sus estudios.</p>
-                    <p class="proj__desc">El proyecto combina una experiencia digital para navegador móvil con una extensión analógica: un fanzine.</p>
-                  </div>
-
-                  <!-- Relación juego ⇄ soporte impreso -->
-                  <div class="bridge" role="group" aria-label="Relación entre el videojuego y el fanzine">
-                    <div class="bridge__node">
-                      <span class="mono dim">DIGITAL</span>
-                      <strong>Videojuego runner</strong>
-                      <span class="mono">navegador móvil</span>
-                    </div>
-                    <div class="bridge__link" aria-hidden="true"><span class="mono">EXTENSIÓN ANALÓGICA</span></div>
-                    <div class="bridge__node bridge__node--print">
-                      <span class="mono dim">ANALÓGICO</span>
-                      <strong>Fanzine</strong>
-                      <span class="mono">soporte impreso</span>
-                    </div>
-                  </div>
-
-                  <div class="proj__media proj__media--trio">
-                    <figure class="shot shot--phone"><div class="shot__ph" role="img" aria-label="Captura pendiente del videojuego"><span>NTR_GAME_01.png</span><span>PENDING</span></div><figcaption class="mono dim">fig. 01 — juego</figcaption></figure>
-                    <figure class="shot shot--phone"><div class="shot__ph" role="img" aria-label="Captura pendiente del videojuego"><span>NTR_GAME_02.png</span><span>PENDING</span></div><figcaption class="mono dim">fig. 02 — juego</figcaption></figure>
-                    <figure class="shot shot--print"><div class="shot__ph" role="img" aria-label="Imagen pendiente del fanzine"><span>NTR_FANZINE_01.png</span><span>PENDING</span></div><figcaption class="mono dim">fig. 03 — fanzine</figcaption></figure>
-                  </div>
-
-                  <dl class="meta">
-                    <div><dt class="mono">TOOLS</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                    <div><dt class="mono">ROLE</dt><dd class="pending">[ POR COMPLETAR ]</dd></div>
-                    <div><dt class="mono">LINK</dt><dd class="pending">[ SIN ENLACE POR AHORA ]</dd></div>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </article>
-
+        <!-- Grilla modular escalable renderizada desde js/projects-data.js -->
+        <div class="av-grid" id="audiovisualGrid">
+          <noscript>
+            <p class="mono dim">Activá JavaScript para ver el catálogo interactivo de producciones audiovisuales.</p>
+          </noscript>
         </div>
       </div>
     </section>
@@ -334,7 +244,7 @@
                   <ul class="tags mono" aria-label="Formatos">
                     <li>Videojuegos</li><li>Newsgames</li><li>Gamificación</li><li>Formatos participativos</li>
                   </ul>
-                  <p class="disc__see mono dim">VER → <a href="#project-03" data-open="project-03">03 Proyecto Castor</a> · <a href="#project-04" data-open="project-04">04 No te rindas</a></p>
+                  <p class="disc__see mono dim">VER → <a href="#project-01" data-open="project-01">01 No te rindas</a> · <a href="#project-02" data-open="project-02">02 Proyecto Castor</a></p>
                 </div>
               </div>
             </div>
@@ -499,6 +409,8 @@
   </footer>
 
   <script src="js/boot.js" defer></script>
+  <script src="js/projects-data.js" defer></script>
+  <script src="js/projects-render.js" defer></script>
   <script src="js/ui.js" defer></script>
   <script src="js/terminal.js" defer></script>
   <script src="js/contact.js" defer></script>

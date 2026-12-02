@@ -26,11 +26,18 @@
   };
 
   /* ---------- Acordeones ---------- */
+  function pauseVideos(scope) {
+    $$("video", scope).forEach(function (v) {
+      if (!v.paused) v.pause();
+    });
+  }
+
   function setOpen(node, open) {
     var btn = node.querySelector(".node__toggle");
     if (!btn) return;
     btn.setAttribute("aria-expanded", open ? "true" : "false");
     node.classList.toggle("is-open", open);
+    if (!open) pauseVideos(node);
   }
 
   Nell.openNode = function (id, scroll) {
@@ -44,7 +51,7 @@
     if (scroll) {
       setTimeout(function () {
         node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      }, 60);
+      }, 90);
     }
   };
 
@@ -77,17 +84,37 @@
       });
     });
 
-    // enlaces internos que abren un nodo (p. ej. Disciplines → proyectos)
+    // enlaces internos que abren un nodo (p. ej. Disciplines → proyectos, Next/Prev)
     $$("[data-open]").forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
         Nell.openNode(a.getAttribute("data-open"), true);
       });
     });
+
+    // volver al listado de proyectos (cierra el panel y regresa al encabezado)
+    $$("[data-back-list]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-back-list");
+        var node = document.getElementById(id);
+        if (node) setOpen(node, false);
+        Nell.goTo("projects");
+        var toggle = node && node.querySelector(".node__toggle");
+        if (toggle) toggle.focus({ preventScroll: true });
+      });
+    });
+
+    // enlaces directos a secciones (p. ej. 06 / Audiovisual Projects)
+    $$("[data-goto]").forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        Nell.goTo(a.getAttribute("data-goto"));
+      });
+    });
   }
 
   /* ---------- Navegación entre secciones ---------- */
-  var SECTIONS = ["projects", "disciplines", "about", "contact"];
+  var SECTIONS = ["projects", "audiovisual", "disciplines", "about", "contact"];
 
   Nell.goTo = function (id) {
     var el = document.getElementById(id);
@@ -104,8 +131,9 @@
     var pathEl = document.getElementById("navPath");
 
     function setCurrent(id) {
+      var navId = id === "audiovisual" ? "projects" : id;
       links.forEach(function (a) {
-        if (a.getAttribute("href") === "#" + id) a.setAttribute("aria-current", "true");
+        if (a.getAttribute("href") === "#" + navId) a.setAttribute("aria-current", "true");
         else a.removeAttribute("aria-current");
       });
       if (pathEl) pathEl.textContent = "~/nellcstudio" + (id ? "/" + id : "");
