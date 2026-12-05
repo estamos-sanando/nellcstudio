@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" class="no-js" data-boot="off">
+<html lang="es" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,31 +19,30 @@
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23101010'/%3E%3Cpath d='M7 9l8 7-8 7' fill='none' stroke='%23ff62b4' stroke-width='3'/%3E%3Crect x='17' y='21' width='9' height='3' fill='%23ff6500'/%3E%3C/svg%3E">
 
-  <!-- Decide el modo de arranque ANTES del primer render (evita parpadeos):
-       full = primera visita · fast = visita posterior · off = misma sesión, #hash o reduced-motion -->
   <script>
     (function () {
       var d = document.documentElement;
       d.classList.remove("no-js");
       d.classList.add("js");
-      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var seen = false, session = false, forced = /[?&]intro=(1|replay)/.test(location.search);
+      d.classList.add("site-ready");
+    })();
+  </script>
+  <script>
+    (function () {
       try {
-        seen = localStorage.getItem("nell:boot") === "1";
-        session = sessionStorage.getItem("nell:session") === "1";
-      } catch (e) {}
-      var mode = "full";
-      if (reduce || location.hash || (session && !forced)) mode = "off";
-      else if (seen && !forced) mode = "fast";
-      d.setAttribute("data-boot", mode);
-      if (mode !== "off") d.classList.add("boot-active");
+        if (!sessionStorage.getItem("nell:ascii-intro:entered")) {
+          document.documentElement.classList.add("boot-pending");
+        }
+      } catch (e) {
+        document.documentElement.classList.add("boot-pending");
+      }
     })();
   </script>
 
+  <link rel="stylesheet" href="css/boot.css" onerror="document.documentElement.classList.remove('boot-pending')">
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/boot.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/projects.css">
@@ -64,7 +63,7 @@
         "@type": "ItemList",
         "name": "Portfolio — Nellcstudio",
         "itemListElement": [
-          { "@type": "CreativeWork", "position": 1, "name": "No te rindas", "url": "https://www.noterindasgame.com/", "genre": "Gamification / Transmedia / Game Design" },
+          { "@type": "CreativeWork", "position": 1, "name": "No te rindas", "url": "https://www.noterindasgame.com/", "genre": "Gamification / Game Design" },
           { "@type": "CreativeWork", "position": 2, "name": "Proyecto Castor", "url": "https://castor2.vercel.app/", "genre": "Newsgaming / Interactive Narrative / Game Design" },
           { "@type": "CreativeWork", "position": 3, "name": "Después", "url": "https://despues20.vercel.app/", "genre": "Digital Product / Interactive Design / Social Impact" },
           { "@type": "CreativeWork", "position": 4, "name": "Chequeate", "url": "https://chequeate201.vercel.app/", "genre": "Digital Health / Healthcare / Interactive Design" },
@@ -78,25 +77,17 @@
 
 <body id="top">
 
-  <!-- ===================== BOOT (nellcstudio.exe) =====================
-       Primer elemento del DOM: el botón SKIP es lo primero que recibe el foco.
-       El contenido real de la página NO está oculto ni bloqueado detrás. -->
-  <div class="boot" id="boot">
-    <p class="sr-only" role="status">Iniciando Nellcstudio. Podés omitir la introducción con el botón “Skip intro” o con la tecla Escape.</p>
-    <div class="boot__window" id="bootWindow">
-      <div class="boot__titlebar" aria-hidden="true">
-        <span class="boot__dots"><i></i><i></i><i></i></span>
-        <span class="boot__title">C:\NELLCSTUDIO\nellcstudio.exe</span>
-      </div>
-      <div class="boot__screen" aria-hidden="true">
-        <div class="boot__log" id="bootLog"></div>
-      </div>
-      <div class="boot__status" aria-hidden="true">
-        <span class="boot__phase" id="bootPhase">PHASE <b>01/03</b> — SYSTEM INITIALIZATION</span>
-        <span>CREATIVE SYSTEM v1.0</span>
-      </div>
+  <!-- Intro aislada: se muestra únicamente durante la primera entrada de la pestaña. -->
+  <div class="boot" id="boot" role="dialog" aria-modal="true" aria-label="Nell C Studio" tabindex="-1">
+    <div class="boot__content">
+      <canvas class="boot__canvas" id="bootCanvas" role="img" aria-label="Logotipo ASCII generativo de Nell C Studio"></canvas>
+      <span class="boot__typing-caret" id="bootTypingCaret" aria-hidden="true">|</span>
+      <button class="boot__enter" id="bootEnter" type="button" disabled>
+        <span class="boot__enter-desktop">[ PRESS ENTER TO ENTER ]</span>
+        <span class="boot__enter-touch">[ TAP TO ENTER ]</span>
+        <span class="boot__cursor" aria-hidden="true">_</span>
+      </button>
     </div>
-    <button class="boot__skip" id="bootSkip" type="button">SKIP INTRO <kbd>ESC</kbd></button>
   </div>
 
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -184,7 +175,7 @@
         <div class="nodes" id="projectsList" data-accordion data-single>
           <noscript>
             <ul class="noscript-list mono">
-              <li>01 / NO TE RINDAS — Gamification / Transmedia / Game Design · <a href="https://www.noterindasgame.com/" target="_blank" rel="noopener noreferrer">noterindasgame.com</a></li>
+              <li>01 / NO TE RINDAS — Gamification / Game Design · <a href="https://www.noterindasgame.com/" target="_blank" rel="noopener noreferrer">noterindasgame.com</a></li>
               <li>02 / PROYECTO CASTOR — Newsgaming / Interactive Narrative · <a href="https://castor2.vercel.app/" target="_blank" rel="noopener noreferrer">castor2.vercel.app</a></li>
               <li>03 / DESPUÉS — Digital Product / Social Impact · <a href="https://despues20.vercel.app/" target="_blank" rel="noopener noreferrer">despues20.vercel.app</a></li>
               <li>04 / CHEQUEATE — Digital Health / Interactive Design · <a href="https://chequeate201.vercel.app/" target="_blank" rel="noopener noreferrer">chequeate201.vercel.app</a></li>
@@ -408,11 +399,11 @@
     </div>
   </footer>
 
-  <script src="js/boot.js" defer></script>
   <script src="js/projects-data.js" defer></script>
   <script src="js/projects-render.js" defer></script>
   <script src="js/ui.js" defer></script>
   <script src="js/terminal.js" defer></script>
   <script src="js/contact.js" defer></script>
+  <script src="js/boot.js" defer onerror="document.documentElement.classList.remove('boot-pending')"></script>
 </body>
 </html>

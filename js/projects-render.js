@@ -349,8 +349,8 @@
 
   /* ---------- Layouts diferenciados por proyecto ---------- */
 
-  /* 01 — NO TE RINDAS: Pixel Art Showcase + Transmedia Bridge */
-  function layoutTransmediaGame(p, idx, total) {
+  /* 01 — NO TE RINDAS: Pixel Art Game Showcase */
+  function layoutGameShowcase(p, idx, total) {
     var root = el("div", "proj proj--game");
 
     if (p.media && p.media.heroImage) {
@@ -361,31 +361,6 @@
     var colL = el("div", "proj-col");
     colL.appendChild(buildDescription(p.description));
     if (p.problem) colL.appendChild(buildCallout("DESAFÍO", p.problem, "accent"));
-
-    if (p.bridge) {
-      var br = el("div", "bridge");
-      br.setAttribute("role", "group");
-      br.setAttribute("aria-label", p.bridge.label);
-
-      var left = el("div", "bridge__node");
-      left.appendChild(el("span", "mono dim", p.bridge.left.tag));
-      left.appendChild(el("strong", "", p.bridge.left.title));
-      left.appendChild(el("span", "mono", p.bridge.left.sub));
-
-      var mid = el("div", "bridge__link");
-      mid.setAttribute("aria-hidden", "true");
-      mid.appendChild(el("span", "mono", p.bridge.connector));
-
-      var right = el("div", "bridge__node bridge__node--print");
-      right.appendChild(el("span", "mono dim", p.bridge.right.tag));
-      right.appendChild(el("strong", "", p.bridge.right.title));
-      right.appendChild(el("span", "mono", p.bridge.right.sub));
-
-      br.appendChild(left);
-      br.appendChild(mid);
-      br.appendChild(right);
-      colL.appendChild(br);
-    }
 
     var colR = el("div", "proj-col");
     if (p.process && p.process.length) {
@@ -566,7 +541,7 @@
   }
 
   var LAYOUTS = {
-    "transmedia-game": layoutTransmediaGame,
+    "game-showcase": layoutGameShowcase,
     "newsgame-editorial": layoutNewsgameEditorial,
     "mobile-app-demo": layoutMobileAppDemo,
     "desktop-app-demo": layoutDesktopAppDemo,
@@ -624,14 +599,26 @@
     });
 
     // Fila índice 06 → acceso directo a la sección independiente Audiovisual Projects
-    var avJump = el("a", "dir-jump reveal");
-    avJump.href = "#audiovisual";
-    avJump.setAttribute("data-goto", "audiovisual");
-    avJump.appendChild(el("span", "node__num", "06"));
+    var avJump = el("button", "dir-jump reveal");
+    avJump.type = "button";
+    avJump.setAttribute("aria-expanded", "false");
+    avJump.setAttribute("aria-controls", "audiovisual");
     avJump.appendChild(el("span", "node__title", "AUDIOVISUAL PROJECTS"));
     avJump.appendChild(el("span", "node__cat mono", "DIR → ./audiovisual"));
-    avJump.appendChild(el("span", "node__state mono dir-jump__go", "[ OPEN ↓ ]"));
+    var avState = el("span", "node__state mono dir-jump__go");
+    avState.setAttribute("aria-hidden", "true");
+    avState.appendChild(el("span", "s-closed", "[CLOSED]"));
+    avState.appendChild(el("span", "s-open", "[OPEN]"));
+    avJump.appendChild(avState);
+    avJump.addEventListener("click", function () {
+      var section = document.getElementById("audiovisual");
+      var open = avJump.getAttribute("aria-expanded") !== "true";
+      avJump.setAttribute("aria-expanded", open ? "true" : "false");
+      if (section) section.hidden = !open;
+    });
     container.appendChild(avJump);
+    var avSection = document.getElementById("audiovisual");
+    if (avSection) avSection.hidden = true;
   }
 
   /* ---------- Render 06 Audiovisual Projects ---------- */
@@ -699,7 +686,6 @@
 
       var theaterBtn = el("button", "media-bar__act mono", "[ MODO TEATRO ]");
       theaterBtn.type = "button";
-
       var headLabel = item.num + " · " + (item.category || "AUDIOVISUAL") + (item.duration ? " · " + item.duration : "");
       card.appendChild(buildTermBar(headLabel, theaterBtn));
 

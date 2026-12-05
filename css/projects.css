@@ -421,21 +421,25 @@ html.modal-open { overflow: hidden; }
   width: 100%;
   min-height: 4.25rem;
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 1fr auto;
   grid-template-areas:
-    "num title state"
-    "num cat   state";
+    "title state"
+    "cat   state";
   align-items: center;
   column-gap: 1rem;
   row-gap: 0.15rem;
+  margin-top: 1.25rem;
   padding: 1rem 0.25rem;
   border-bottom: 1px solid var(--line-2);
   color: var(--fg);
   background: rgba(255, 98, 180, 0.03);
   transition: background var(--t-fast);
 }
-.dir-jump .node__num { color: var(--orange); }
 .dir-jump__go { color: var(--pink); }
+.dir-jump .s-open { display: none; color: var(--orange); }
+.dir-jump[aria-expanded="true"] .s-open { display: inline; }
+.dir-jump[aria-expanded="true"] .s-closed { display: none; }
+.dir-jump:focus-visible { outline-offset: -3px; }
 .dir-jump:hover { background: var(--bg-1); }
 .dir-jump:hover .node__title { color: var(--pink); transform: translateX(6px); }
 .dir-jump:hover .node__cat { color: var(--fg-2); }
@@ -663,8 +667,8 @@ html.modal-open { overflow: hidden; }
   }
 
   .dir-jump {
-    grid-template-columns: 3.5rem minmax(0, 1fr) minmax(12rem, auto) 7rem;
-    grid-template-areas: "num title cat state";
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, auto) 7rem;
+    grid-template-areas: "title cat state";
     min-height: 5.25rem;
     padding-inline: 0.5rem;
   }
