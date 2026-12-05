@@ -344,8 +344,8 @@
             </a>
           </div>
 
-          <!-- La función /api/contact gestiona el envío sin exponer el destinatario. -->
-          <form class="form reveal" id="contactForm" method="post" action="#" data-endpoint="/api/contact" novalidate>
+          <!-- La persona elige su cliente de correo; el sitio nunca envía el mensaje. -->
+          <form class="form reveal" id="contactForm" method="post" action="#" novalidate>
             <div class="term__bar" aria-hidden="true">
               <span class="term__dots"><i></i><i></i><i></i></span>
               <span>transmit.exe</span>
@@ -394,6 +394,26 @@
               <noscript><p class="form__status mono is-error">Este formulario necesita JavaScript. Mientras tanto, escribinos por Instagram: @nellcstudio.</p></noscript>
             </div>
           </form>
+          <dialog class="contact-mail-dialog" id="contactMailDialog"
+            aria-labelledby="contactMailTitle" aria-describedby="contactMailDescription">
+            <div class="contact-mail-dialog__bar mono">
+              <span>mail-client.select</span>
+              <button class="contact-mail-dialog__close" id="contactMailClose"
+                type="button" aria-label="Cerrar selección de correo">×</button>
+            </div>
+            <div class="contact-mail-dialog__body">
+              <h3 class="contact-mail-dialog__title mono" id="contactMailTitle">CHOOSE MAIL CLIENT</h3>
+              <p class="contact-mail-dialog__description mono" id="contactMailDescription">
+                El mensaje quedará preparado en tu cliente. No se enviará desde este sitio.
+              </p>
+              <div class="contact-mail-dialog__actions">
+                <a class="contact-mail-dialog__option mono" id="openGmail"
+                  target="_blank" rel="noopener noreferrer">[ OPEN GMAIL ]</a>
+                <a class="contact-mail-dialog__option mono" id="openOutlook"
+                  target="_blank" rel="noopener noreferrer">[ OPEN OUTLOOK ]</a>
+              </div>
+            </div>
+          </dialog>
         </div>
       </div>
     </section>

@@ -365,6 +365,71 @@ a.ext:hover::after { transform: translateX(4px); }
 .form__status.is-ok b { color: var(--pink); font-weight: 500; }
 .form__status a { color: var(--pink); text-decoration: underline; text-underline-offset: 3px; }
 
+.contact-mail-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  color: var(--fg);
+  background: var(--bg-1);
+  border: 1px solid var(--pink);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 55%);
+}
+.contact-mail-dialog::backdrop { background: rgb(0 0 0 / 78%); }
+.contact-mail-dialog__bar {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.8rem;
+  color: var(--fg-2);
+  border-bottom: 1px solid var(--line-2);
+  font-size: var(--fs-mono-xs);
+}
+.contact-mail-dialog__close {
+  width: 2rem;
+  height: 2rem;
+  color: var(--pink);
+  border: 1px solid transparent;
+  font: 1.35rem/1 var(--font-mono);
+}
+.contact-mail-dialog__close:hover,
+.contact-mail-dialog__close:focus-visible {
+  border-color: var(--pink);
+  outline: none;
+}
+.contact-mail-dialog__body { padding: 1.25rem; }
+.contact-mail-dialog__title {
+  margin: 0;
+  color: var(--pink);
+  font-size: var(--fs-mono);
+  letter-spacing: 0.08em;
+}
+.contact-mail-dialog__description {
+  margin: 0.8rem 0 1.25rem;
+  color: var(--fg-2);
+  font-size: var(--fs-mono-xs);
+  line-height: 1.65;
+}
+.contact-mail-dialog__actions { display: grid; gap: 0.65rem; }
+.contact-mail-dialog__option {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  padding: 0.65rem 0.8rem;
+  color: var(--pink);
+  border: 1px solid var(--line-2);
+  font-size: var(--fs-mono-xs);
+  letter-spacing: 0.06em;
+  transition: color var(--t-fast), background var(--t-fast), border-color var(--t-fast);
+}
+.contact-mail-dialog__option:hover,
+.contact-mail-dialog__option:focus-visible {
+  color: var(--bg);
+  background: var(--pink);
+  border-color: var(--pink);
+  outline: none;
+}
+
 @media (min-width: 48em) { .form__body { padding: 1.75rem 1.75rem 2rem; } }
 
 /* Flash al navegar a una sección */
