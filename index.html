@@ -95,6 +95,11 @@
   <!-- ===================== TOP BAR ===================== -->
   <header class="topbar">
     <a class="brand" href="#top" aria-label="nellcstudio®, ir al inicio">nellcstudio<sup>®</sup></a>
+    <button class="music-toggle mono" id="musicToggle" type="button"
+      aria-label="Reproducir música" aria-pressed="false" title="Reproducir música">
+      <span class="music-toggle__icon" aria-hidden="true">♫</span>
+      <span class="sr-only" id="musicStatus" role="status" aria-live="polite">Música pausada</span>
+    </button>
     <p class="topbar__meta mono">
       <span class="topbar__status"><span class="dot" aria-hidden="true"></span>SYSTEM ONLINE</span>
       <span class="topbar__loc">BUENOS AIRES / AR</span>
@@ -402,6 +407,7 @@
   <script src="js/ui.js" defer></script>
   <script src="js/terminal.js" defer></script>
   <script src="js/contact.js" defer></script>
+  <script src="js/music.js" defer></script>
   <script src="js/boot.js" defer onerror="document.documentElement.classList.remove('boot-pending')"></script>
 </body>
 </html>

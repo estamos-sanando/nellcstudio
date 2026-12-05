@@ -34,6 +34,22 @@
 .brand sup { color: var(--pink); font-size: 0.55em; margin-left: 0.05em; vertical-align: top; position: relative; top: -0.1em; }
 .brand:hover { color: var(--pink); }
 
+.music-toggle {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: var(--tap);
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 1px solid var(--line-2);
+  color: var(--fg-3);
+  font-size: 1.1rem;
+  transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+}
+.music-toggle:hover,
+.music-toggle[aria-pressed="true"] { color: var(--pink); border-color: var(--pink); }
+.music-toggle:active { background: var(--bg-2); }
+
 .topbar__meta {
   display: flex;
   flex-direction: column;
