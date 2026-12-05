@@ -44,6 +44,8 @@
   var player = new Audio();
   var playRequest = null;
   var panelOpen = false;
+  var autoplayBlocked = false;
+  var playbackError = null;
 
   player.src = MUSIC_CONFIG.source;
   player.preload = "auto";
@@ -63,18 +65,28 @@
     settings.setAttribute("data-muted", muted ? "true" : "false");
   }
 
-  function tryPlay() {
-    if (!player.paused || playRequest) return;
+  function tryPlay(fromUserInteraction) {
+    if (!player.paused || (playRequest && !fromUserInteraction)) return;
+    var request;
     try {
-      playRequest = player.play();
-      playRequest.then(function () {
-        playRequest = null;
-      }).catch(function () {
-        // Autoplay may be blocked; retry silently on a later user interaction.
-        playRequest = null;
+      request = player.play();
+      playRequest = request;
+      request.then(function () {
+        if (playRequest === request) playRequest = null;
+        autoplayBlocked = false;
+        playbackError = null;
+      }).catch(function (error) {
+        if (playRequest === request) {
+          playRequest = null;
+          autoplayBlocked = Boolean(error && error.name === "NotAllowedError");
+          playbackError = autoplayBlocked
+            ? null
+            : (error && error.name ? error.name : "playback-failed");
+        }
       });
-    } catch (_) {
+    } catch (error) {
       playRequest = null;
+      playbackError = error && error.name ? error.name : "playback-failed";
     }
   }
 
@@ -108,7 +120,7 @@
 
   function onFirstInteraction(event) {
     if (event && event.isTrusted === false) return;
-    tryPlay();
+    tryPlay(true);
   }
 
   function onDocumentKeydown(event) {
@@ -164,14 +176,23 @@
   document.addEventListener("pointerdown", onFirstInteraction, true);
   document.addEventListener("click", onFirstInteraction, true);
   document.addEventListener("keydown", onDocumentKeydown, true);
-  window.addEventListener("pageshow", tryPlay);
+  window.addEventListener("pageshow", function () {
+    tryPlay(false);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) tryPlay();
+  });
   document.addEventListener("pointerdown", function (event) {
     if (panelOpen && !settings.contains(event.target)) setPanelOpen(false, false);
   });
 
   player.addEventListener("error", function () {
-    // Keep the control quiet; a later trusted interaction can retry playback.
     playRequest = null;
+    playbackError = player.error ? player.error.code : "media-load-failed";
+  });
+  player.addEventListener("playing", function () {
+    autoplayBlocked = false;
+    playbackError = null;
   });
 
   updateControls();
@@ -195,6 +216,15 @@
     config: MUSIC_CONFIG,
     setVolume: setVolume,
     setMuted: setMuted,
-    play: tryPlay
+    play: tryPlay,
+    getPlaybackStatus: function () {
+      return {
+        playing: !player.paused,
+        muted: player.muted,
+        volume: player.volume,
+        autoplayBlocked: autoplayBlocked,
+        error: playbackError
+      };
+    }
   });
 })();
