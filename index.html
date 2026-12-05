@@ -40,10 +40,30 @@
     })();
   </script>
 
+  <!-- Intro ASCII (NELL C STUDIO): una vez por sesión. Reemplaza a la secuencia nellcstudio.exe
+       como pantalla de bienvenida. Se omite con #hash (enlaces directos); ?intro=replay la fuerza.
+       Con movimiento reducido se muestra estática. Seguro: si intro.js no carga, se libera el sitio a los 7 s. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      var seen = false, forced = /[?&]intro=(1|replay)/.test(location.search);
+      try { seen = sessionStorage.getItem("nell:intro") === "1"; } catch (e) {}
+      d.classList.remove("boot-active");   // la secuencia nellcstudio.exe ya no se reproduce
+      d.setAttribute("data-boot", "off");
+      if (!forced && (seen || location.hash)) return;
+      d.classList.add("intro-on", "intro-active");
+      window.__nellIntroFallback = setTimeout(function () {
+        d.classList.remove("intro-active", "intro-on");
+        document.dispatchEvent(new CustomEvent("nell:intro-done"));
+      }, 7000);
+    })();
+  </script>
+
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/boot.css">
+  <link rel="stylesheet" href="css/intro.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/projects.css">
@@ -64,7 +84,7 @@
         "@type": "ItemList",
         "name": "Portfolio — Nellcstudio",
         "itemListElement": [
-          { "@type": "CreativeWork", "position": 1, "name": "No te rindas", "url": "https://www.noterindasgame.com/", "genre": "Gamification / Transmedia / Game Design" },
+          { "@type": "CreativeWork", "position": 1, "name": "No te rindas", "url": "https://www.noterindasgame.com/", "genre": "Gamification / Game Design" },
           { "@type": "CreativeWork", "position": 2, "name": "Proyecto Castor", "url": "https://castor2.vercel.app/", "genre": "Newsgaming / Interactive Narrative / Game Design" },
           { "@type": "CreativeWork", "position": 3, "name": "Después", "url": "https://despues20.vercel.app/", "genre": "Digital Product / Interactive Design / Social Impact" },
           { "@type": "CreativeWork", "position": 4, "name": "Chequeate", "url": "https://chequeate201.vercel.app/", "genre": "Digital Health / Healthcare / Interactive Design" },
@@ -77,6 +97,14 @@
 </head>
 
 <body id="top">
+
+  <!-- ===================== INTRO ASCII (NELL C STUDIO) ===================== -->
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Bienvenida a Nellcstudio">
+    <p class="sr-only">Nellcstudio®. Presioná Enter, tocá la pantalla o presioná Escape para ingresar al sitio.</p>
+    <pre class="intro__art" id="introArt" aria-hidden="true"></pre>
+    <p class="intro__meta" aria-hidden="true">CREATIVE SYSTEM v1.0 · BUENOS AIRES / AR</p>
+    <button class="intro__enter" id="introEnter" type="button"><span class="br" aria-hidden="true">[ </span><span id="introLabel">PRESS ENTER TO ENTER</span><span class="br" aria-hidden="true"> ]</span></button>
+  </div>
 
   <!-- ===================== BOOT (nellcstudio.exe) =====================
        Primer elemento del DOM: el botón SKIP es lo primero que recibe el foco.
@@ -184,7 +212,7 @@
         <div class="nodes" id="projectsList" data-accordion data-single>
           <noscript>
             <ul class="noscript-list mono">
-              <li>01 / NO TE RINDAS — Gamification / Transmedia / Game Design · <a href="https://www.noterindasgame.com/" target="_blank" rel="noopener noreferrer">noterindasgame.com</a></li>
+              <li>01 / NO TE RINDAS — Gamification / Game Design · <a href="https://www.noterindasgame.com/" target="_blank" rel="noopener noreferrer">noterindasgame.com</a></li>
               <li>02 / PROYECTO CASTOR — Newsgaming / Interactive Narrative · <a href="https://castor2.vercel.app/" target="_blank" rel="noopener noreferrer">castor2.vercel.app</a></li>
               <li>03 / DESPUÉS — Digital Product / Social Impact · <a href="https://despues20.vercel.app/" target="_blank" rel="noopener noreferrer">despues20.vercel.app</a></li>
               <li>04 / CHEQUEATE — Digital Health / Interactive Design · <a href="https://chequeate201.vercel.app/" target="_blank" rel="noopener noreferrer">chequeate201.vercel.app</a></li>
@@ -409,6 +437,7 @@
   </footer>
 
   <script src="js/boot.js" defer></script>
+  <script src="js/intro.js" defer></script>
   <script src="js/projects-data.js" defer></script>
   <script src="js/projects-render.js" defer></script>
   <script src="js/ui.js" defer></script>

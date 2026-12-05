@@ -22,7 +22,6 @@ Todos los proyectos se administran desde `js/projects-data.js` (sin tocar el HTM
 | Qué | Dónde |
 |---|---|
 | Imágenes de referencia opcionales para **Después** y **Chequeate** | `Proyectos/` + campo `media.heroImage` en `js/projects-data.js` |
-| Rol / créditos específicos del spot **Doná x Vida** | `audiovisualProjects[0].role` en `js/projects-data.js` |
 | Tipografías CY Grotesk STD e Inter | `fonts/README.md` y `css/fonts.css` |
 | Servicio del formulario | atributo `data-endpoint` de `<form id="contactForm">` en `index.html` |
 | `canonical`, `og:url`, `og:image` | `<head>` de `index.html` cuando exista el dominio |

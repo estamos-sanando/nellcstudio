@@ -17,6 +17,13 @@
     document.dispatchEvent(new CustomEvent("nell:ready"));
   }
 
+  // Con la intro ASCII activa, el sitio se anuncia listo recién cuando el visitante entra
+  if (root.classList.contains("intro-active")) {
+    root.classList.remove("boot-active");
+    document.addEventListener("nell:intro-done", announceReady, { once: true });
+    return;
+  }
+
   if ((mode !== "full" && mode !== "fast") || !boot) {
     root.classList.remove("boot-active");
     announceReady();
