@@ -47,6 +47,7 @@
 
   player.src = MUSIC_CONFIG.source;
   player.preload = "auto";
+  player.autoplay = true;
   player.loop = MUSIC_CONFIG.loop;
   player.volume = volume;
   player.muted = muted;
@@ -163,6 +164,7 @@
   document.addEventListener("pointerdown", onFirstInteraction, true);
   document.addEventListener("click", onFirstInteraction, true);
   document.addEventListener("keydown", onDocumentKeydown, true);
+  window.addEventListener("pageshow", tryPlay);
   document.addEventListener("pointerdown", function (event) {
     if (panelOpen && !settings.contains(event.target)) setPanelOpen(false, false);
   });
