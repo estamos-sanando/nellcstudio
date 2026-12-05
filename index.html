@@ -336,16 +336,14 @@
             </a>
           </div>
 
-          <!-- FormSubmit recibe las consultas del formulario y las reenvía a la bandeja de contacto. -->
-          <form class="form reveal" id="contactForm" method="post" action="#" data-endpoint="https://formsubmit.co/ajax/antonellacosta_98@hotmail.com" novalidate>
+          <!-- La función /api/contact gestiona el envío sin exponer el destinatario. -->
+          <form class="form reveal" id="contactForm" method="post" action="#" data-endpoint="/api/contact" novalidate>
             <div class="term__bar" aria-hidden="true">
               <span class="term__dots"><i></i><i></i><i></i></span>
               <span>transmit.exe</span>
               <span class="term__hint">5 fields</span>
             </div>
             <div class="form__body">
-              <input type="hidden" name="_subject" value="Nuevo mensaje desde Nell C Studio">
-              <input type="hidden" name="_template" value="table">
               <div class="field">
                 <label for="f-name"><span class="pink" aria-hidden="true">&gt;</span> Nombre <span class="req">*</span></label>
                 <input id="f-name" name="nombre" type="text" autocomplete="name" required aria-describedby="e-name">

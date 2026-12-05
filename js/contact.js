@@ -1,7 +1,5 @@
 /* ==========================================================================
-   CONTACT — validación y envío del formulario
-   · Si <form data-endpoint> está vacío NO se envía nada y se avisa con honestidad.
-   · Si tiene endpoint (Formspree, Web3Forms, backend propio…) hace POST (JSON).
+   CONTACT — validación y envío al endpoint backend local.
    · Nunca muestra “enviado” si el servidor no respondió OK.
    ========================================================================== */
 (function () {
@@ -69,11 +67,10 @@
 
     var endpoint = (form.getAttribute("data-endpoint") || "").trim();
 
-    if (!endpoint) {
-      // Sin servicio conectado: NO simulamos el envío.
+    if (!endpoint || endpoint.charAt(0) !== "/" || endpoint.charAt(1) === "/") {
       show(
         "error",
-        "<b>ERR 503</b> · el servicio de recepción todavía no está conectado. " +
+        "<b>ERR 503</b> · el servicio de recepción no está disponible. " +
           "Tu mensaje <b>no fue enviado</b>. Mientras tanto, escribinos por " +
           '<a href="' + INSTAGRAM + '" target="_blank" rel="noopener noreferrer">Instagram @nellcstudio</a>.'
       );
@@ -81,7 +78,7 @@
     }
 
     var data = {};
-    new FormData(form).forEach(function (v, k) { if (k !== "website") data[k] = String(v); });
+    new FormData(form).forEach(function (v, k) { data[k] = String(v); });
 
     var ctrl = "AbortController" in window ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
@@ -97,12 +94,12 @@
       signal: ctrl ? ctrl.signal : undefined
     })
       .then(function (r) {
-        if (!r.ok) throw new Error("HTTP " + r.status);
+        if (!r.ok) throw new Error("El servidor no aceptó el mensaje.");
         return r.json();
       })
       .then(function (result) {
-        if (result && (result.success === false || result.success === "false")) {
-          throw new Error("El servicio no aceptó el mensaje.");
+        if (!result || result.success !== true) {
+          throw new Error("El servidor no confirmó el envío.");
         }
         show("ok", "<b>OK</b> · mensaje transmitido. Gracias, te respondemos pronto.");
         form.reset();
