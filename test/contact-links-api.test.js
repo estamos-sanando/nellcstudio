@@ -42,6 +42,15 @@ test("returns only the configured recipient without caching it", function () {
   assert.equal(res.headers["Cache-Control"], "no-store");
 });
 
+test("accepts a configured display-name address and returns only its email", function () {
+  process.env.CONTACT_EMAIL = "Nell C Studio <inbox@example.com>";
+  var res = responseDouble();
+  handler(request(), res);
+
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body, { success: true, recipient: "inbox@example.com" });
+});
+
 test("rejects cross-origin and non-POST requests", function () {
   var crossOrigin = responseDouble();
   handler(request({
@@ -61,6 +70,18 @@ test("rejects cross-origin and non-POST requests", function () {
 
 test("fails generically when the recipient is absent or invalid", function () {
   process.env.CONTACT_EMAIL = "not-an-address";
+  var res = responseDouble();
+  handler(request(), res);
+
+  assert.equal(res.statusCode, 503);
+  assert.deepEqual(res.body, {
+    success: false,
+    error: "Las opciones de correo no están disponibles."
+  });
+});
+
+test("fails generically when the recipient is not configured", function () {
+  delete process.env.CONTACT_EMAIL;
   var res = responseDouble();
   handler(request(), res);
 

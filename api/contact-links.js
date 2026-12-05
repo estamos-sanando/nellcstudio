@@ -2,6 +2,14 @@
 
 var EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
 
+function getRecipient(value) {
+  if (typeof value !== "string") return "";
+  var normalized = value.trim();
+  var namedAddress = normalized.match(/<\s*([^<>\s@]+@[^<>\s@]+\.[^<>\s@]+)\s*>/);
+  var address = namedAddress ? namedAddress[1] : normalized;
+  return EMAIL_RE.test(address) ? address : "";
+}
+
 function send(res, status, body) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -33,13 +41,13 @@ module.exports = function contactLinksHandler(req, res) {
     return send(res, 415, { success: false, error: "Formato no permitido." });
   }
 
-  var recipient = process.env.CONTACT_EMAIL;
-  if (typeof recipient !== "string" || !EMAIL_RE.test(recipient.trim())) {
+  var recipient = getRecipient(process.env.CONTACT_EMAIL);
+  if (!recipient) {
     return send(res, 503, {
       success: false,
       error: "Las opciones de correo no están disponibles."
     });
   }
 
-  return send(res, 200, { success: true, recipient: recipient.trim() });
+  return send(res, 200, { success: true, recipient: recipient });
 };
