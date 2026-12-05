@@ -88,6 +88,25 @@
         <span class="boot__cursor" aria-hidden="true">_</span>
       </button>
     </div>
+    <div class="music-settings" id="musicSettings">
+      <button class="music-settings__toggle" id="musicSettingsToggle" type="button"
+        aria-label="Configuración de audio" aria-expanded="false" aria-controls="musicSettingsPanel"
+        aria-haspopup="dialog" title="Configuración de audio">
+        <span aria-hidden="true">⚙</span>
+      </button>
+      <section class="music-panel" id="musicSettingsPanel" role="dialog"
+        aria-labelledby="musicPanelTitle" hidden>
+        <h2 class="music-panel__title mono" id="musicPanelTitle">AUDIO SETTINGS</h2>
+        <p class="music-panel__label mono">MUSIC</p>
+        <label class="music-panel__volume-label" for="musicVolume">
+          <span class="sr-only">Volumen de la música</span>
+          <input id="musicVolume" class="music-panel__slider" type="range"
+            min="0" max="100" step="1" value="50">
+          <output class="music-panel__value mono" id="musicVolumeValue" for="musicVolume">50%</output>
+        </label>
+        <button class="music-panel__mute mono" id="musicMute" type="button" aria-pressed="false">[ MUTE ]</button>
+      </section>
+    </div>
   </div>
 
   <a class="skip-link" href="#main">Saltar al contenido</a>
@@ -95,15 +114,12 @@
   <!-- ===================== TOP BAR ===================== -->
   <header class="topbar">
     <a class="brand" href="#top" aria-label="nellcstudio®, ir al inicio">nellcstudio<sup>®</sup></a>
-    <button class="music-toggle mono" id="musicToggle" type="button"
-      aria-label="Reproducir música" aria-pressed="false" title="Reproducir música">
-      <span class="music-toggle__icon" aria-hidden="true">♫</span>
-      <span class="sr-only" id="musicStatus" role="status" aria-live="polite">Música pausada</span>
-    </button>
-    <p class="topbar__meta mono">
+    <div class="topbar__meta mono">
       <span class="topbar__status"><span class="dot" aria-hidden="true"></span>SYSTEM ONLINE</span>
-      <span class="topbar__loc">BUENOS AIRES / AR</span>
-    </p>
+      <div class="topbar__locgroup">
+        <span class="topbar__loc">BUENOS AIRES / AR</span>
+      </div>
+    </div>
   </header>
 
   <!-- ===================== NAV (directorios) ===================== -->
