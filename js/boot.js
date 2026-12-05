@@ -8,7 +8,6 @@
   var caret = document.getElementById("bootTypingCaret");
   var content = boot && boot.querySelector(".boot__content");
   var enter = document.getElementById("bootEnter");
-  var enteredKey = "nell:ascii-intro:entered";
   var touchExperience = window.matchMedia &&
     window.matchMedia("(hover: none), (pointer: coarse)").matches;
   var reduceMotion = window.matchMedia &&
@@ -35,8 +34,8 @@
   var finished = false;
   var logoComplete = false;
   var entered = false;
-  var touchStarted = false;
-  var lastAnimationTouchAt = 0;
+  var experienceStarted = false;
+  var lastSkipInputAt = 0;
   var ignoredTouchPointers = Object.create(null);
   var siteNodes = [];
   var dpr = 1;
@@ -368,9 +367,13 @@
     if (entered) return;
     finished = true;
     caret.hidden = true;
-    if (touchExperience) {
-      var touchPrompt = enter.querySelector(".boot__enter-touch");
-      if (touchPrompt) touchPrompt.textContent = "[ TOUCH TO ENTER ]";
+    var prompt = enter.querySelector(touchExperience
+      ? ".boot__enter-touch"
+      : ".boot__enter-desktop");
+    if (prompt) {
+      prompt.textContent = touchExperience
+        ? "[ TOUCH TO ENTER ]"
+        : "[ PRESS ENTER TO ENTER ]";
     }
     enter.disabled = false;
     enter.classList.add("is-visible");
@@ -384,26 +387,26 @@
     promptTimer = window.setTimeout(showPrompt, 2000);
   }
 
-  function startTouchExperience() {
-    if (touchStarted || entered) return;
-    touchStarted = true;
+  function startExperience() {
+    if (experienceStarted || entered) return;
+    experienceStarted = true;
     enter.disabled = true;
     enter.classList.remove("is-visible");
     animationStart = performance.now();
-    lastAnimationTouchAt = animationStart;
+    lastSkipInputAt = animationStart;
     placeCaret(glyphs[0] && glyphs[0].cells[0]);
     frameId = window.requestAnimationFrame(animateFrame);
   }
 
   function skipAnimation() {
-    if (!touchStarted || logoComplete || finished || entered) return;
+    if (!experienceStarted || logoComplete || finished || entered) return;
     window.cancelAnimationFrame(frameId);
     glyphs.forEach(function (glyph) {
       drawCells(glyph.cells, 0, glyph.cells.length);
     });
     activeLetter = glyphs.length;
     drawnInLetter = 0;
-    lastAnimationTouchAt = 0;
+    lastSkipInputAt = 0;
     schedulePrompt();
   }
 
@@ -500,7 +503,7 @@
         : getProgress();
       window.cancelAnimationFrame(frameId);
       makeGlyphs();
-      if (touchExperience && !touchStarted) {
+      if (!experienceStarted) {
         activeLetter = 0;
         drawnInLetter = 0;
         placeCaret(glyphs[0] && glyphs[0].cells[0]);
@@ -537,7 +540,6 @@
   function enterPortfolio() {
     if (entered || !finished) return;
     entered = true;
-    try { sessionStorage.setItem(enteredKey, "1"); } catch (e) {}
     cleanup();
     boot.classList.add("is-leaving");
     window.setTimeout(function () {
@@ -570,8 +572,8 @@
       if (finished) enterPortfolio();
       return;
     }
-    if (!touchStarted) {
-      startTouchExperience();
+    if (!experienceStarted) {
+      startExperience();
       return;
     }
     if (finished) {
@@ -579,16 +581,16 @@
       return;
     }
     if (logoComplete) {
-      lastAnimationTouchAt = 0;
+      lastSkipInputAt = 0;
       return;
     }
 
     var now = performance.now();
-    if (lastAnimationTouchAt && now - lastAnimationTouchAt <= 400) {
+    if (lastSkipInputAt && now - lastSkipInputAt <= 400) {
       skipAnimation();
       return;
     }
-    lastAnimationTouchAt = now;
+    lastSkipInputAt = now;
   }
 
   function onBootPointerCancel(event) {
@@ -600,7 +602,26 @@
     if (touchExperience) return;
     if (event.key === "Enter") {
       event.preventDefault();
-      enterPortfolio();
+      if (event.repeat) return;
+      if (!experienceStarted) {
+        startExperience();
+        return;
+      }
+      if (finished) {
+        enterPortfolio();
+        return;
+      }
+      if (logoComplete) {
+        lastSkipInputAt = 0;
+        return;
+      }
+
+      var now = performance.now();
+      if (lastSkipInputAt && now - lastSkipInputAt <= 400) {
+        skipAnimation();
+      } else {
+        lastSkipInputAt = now;
+      }
     } else if (event.key === "Tab") {
       event.preventDefault();
       if (!enter.disabled) enter.focus();
@@ -616,7 +637,7 @@
       window.cancelAnimationFrame(frameId);
       return;
     }
-    if (touchExperience && !touchStarted) return;
+    if (!experienceStarted) return;
     if (!finished && !entered) {
       var progress = getProgress();
       animationStart = performance.now() -
@@ -631,7 +652,11 @@
       event.preventDefault();
       return;
     }
-    enterPortfolio();
+    if (!experienceStarted) {
+      startExperience();
+    } else if (finished) {
+      enterPortfolio();
+    }
   }
 
   function onPageHide() {
@@ -649,14 +674,14 @@
 
   makeGlyphs();
   placeCaret(glyphs[0] && glyphs[0].cells[0]);
-  if (touchExperience) {
-    var startPrompt = enter.querySelector(".boot__enter-touch");
-    if (startPrompt) startPrompt.textContent = "[ TOUCH TO START ]";
-    enter.disabled = false;
-    enter.classList.add("is-visible");
-  } else {
-    /* Mantiene el canvas realmente vacío mientras el cursor parpadea al inicio. */
-    animationStart = 0;
-    frameId = window.requestAnimationFrame(animateFrame);
+  var startPrompt = enter.querySelector(touchExperience
+    ? ".boot__enter-touch"
+    : ".boot__enter-desktop");
+  if (startPrompt) {
+    startPrompt.textContent = touchExperience
+      ? "[ TOUCH TO START ]"
+      : "[ PRESS ENTER TO START ]";
   }
+  enter.disabled = false;
+  enter.classList.add("is-visible");
 })();

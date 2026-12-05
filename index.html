@@ -28,17 +28,7 @@
     })();
   </script>
   <script>
-    (function () {
-      try {
-        var touchExperience = window.matchMedia &&
-          window.matchMedia("(hover: none), (pointer: coarse)").matches;
-        if (touchExperience || !sessionStorage.getItem("nell:ascii-intro:entered")) {
-          document.documentElement.classList.add("boot-pending");
-        }
-      } catch (e) {
-        document.documentElement.classList.add("boot-pending");
-      }
-    })();
+    document.documentElement.classList.add("boot-pending");
   </script>
 
   <link rel="stylesheet" href="css/boot.css" onerror="document.documentElement.classList.remove('boot-pending')">
@@ -79,7 +69,7 @@
 
 <body id="top">
 
-  <!-- Intro aislada: escritorio una vez por pestaña; experiencia táctil en cada carga. -->
+  <!-- Intro aislada: flujo manual en todas las cargas, teclado o touch según dispositivo. -->
   <div class="boot" id="boot" role="dialog" aria-modal="true" aria-label="Nell C Studio" tabindex="-1">
     <div class="boot__content">
       <canvas class="boot__canvas" id="bootCanvas" role="img" aria-label="Logotipo ASCII generativo de Nell C Studio"></canvas>

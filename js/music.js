@@ -25,9 +25,9 @@
   var muteButton = document.getElementById("musicMute");
   var boot = document.getElementById("boot");
   var enterButton = document.getElementById("bootEnter");
-  var touchIntro = Boolean(boot &&
-    document.documentElement.classList.contains("boot-pending") &&
-    window.matchMedia &&
+  var manualIntro = Boolean(boot &&
+    document.documentElement.classList.contains("boot-pending"));
+  var touchExperience = Boolean(window.matchMedia &&
     window.matchMedia("(hover: none), (pointer: coarse)").matches);
   var locationSlot = document.querySelector(".topbar__locgroup");
   if (!settings || !toggle || !panel || !volumeInput || !volumeValue || !muteButton) return;
@@ -55,7 +55,7 @@
 
   player.src = MUSIC_CONFIG.source;
   player.preload = "auto";
-  player.autoplay = !touchIntro;
+  player.autoplay = !manualIntro;
   player.loop = MUSIC_CONFIG.loop;
   player.volume = volume;
   player.muted = muted;
@@ -126,6 +126,17 @@
 
   function onFirstInteraction(event) {
     if (event && event.isTrusted === false) return;
+    if (manualIntro && document.documentElement.classList.contains("boot-pending")) {
+      var target = event && event.target;
+      var inAudioSettings = target && settings.contains(target);
+      var onStartControl = target && enterButton.contains(target);
+      var isDesktopEnter = event && event.type === "keydown" &&
+        event.key === "Enter" && !touchExperience;
+      var isTouchScreen = event && event.type === "pointerdown" &&
+        event.pointerType === "touch" && touchExperience &&
+        boot.contains(target) && !inAudioSettings;
+      if (!inAudioSettings && !onStartControl && !isDesktopEnter && !isTouchScreen) return;
+    }
     userInteracted = true;
     tryPlay(true);
   }
@@ -196,10 +207,10 @@
   document.addEventListener("click", onClickInteraction, true);
   document.addEventListener("keydown", onDocumentKeydown, true);
   window.addEventListener("pageshow", function () {
-    if (!touchIntro || userInteracted) tryPlay(false);
+    if (!manualIntro || userInteracted) tryPlay(false);
   });
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && (!touchIntro || userInteracted)) tryPlay();
+    if (!document.hidden && (!manualIntro || userInteracted)) tryPlay();
   });
   document.addEventListener("pointerdown", function (event) {
     if (panelOpen && !settings.contains(event.target)) setPanelOpen(false, false);
@@ -227,8 +238,8 @@
     observer.observe(boot, { attributes: true, attributeFilter: ["hidden"] });
   }
 
-  // Desktop attempts autoplay on load; touch intro waits for an actual user gesture.
-  if (!touchIntro) tryPlay();
+  // The intro waits for its explicit start action; otherwise try autoplay immediately.
+  if (!manualIntro) tryPlay();
 
   window.NellMusic = Object.freeze({
     audio: player,
