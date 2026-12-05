@@ -23,7 +23,7 @@
   var drawnInLetter = 0;
   var frameId = 0;
   var resizeTimer = 0;
-  var failsafe = 0;
+  var promptTimer = 0;
   var animationStart = 0;
   var totalCharacters = 0;
   var duration = reduceMotion ? 12500 : 14500;
@@ -31,7 +31,9 @@
   var charInterval = 1;
   var maxCharactersPerFrame = 4;
   var finished = false;
+  var logoComplete = false;
   var entered = false;
+  var ignoredTouchPointers = Object.create(null);
   var siteNodes = [];
   var dpr = 1;
   var width = 0;
@@ -144,8 +146,11 @@
   function cleanup() {
     window.cancelAnimationFrame(frameId);
     window.clearTimeout(resizeTimer);
-    window.clearTimeout(failsafe);
+    window.clearTimeout(promptTimer);
     enter.removeEventListener("click", enterPortfolio);
+    boot.removeEventListener("pointerdown", onBootPointerDown);
+    boot.removeEventListener("pointerup", onBootPointerUp);
+    boot.removeEventListener("pointercancel", onBootPointerCancel);
     document.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("resize", onResize);
     document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -356,11 +361,19 @@
   }
 
   function showPrompt() {
+    if (entered) return;
     finished = true;
     caret.hidden = true;
     enter.disabled = false;
     enter.classList.add("is-visible");
     enter.focus({ preventScroll: true });
+  }
+
+  function schedulePrompt() {
+    if (logoComplete) return;
+    logoComplete = true;
+    caret.hidden = true;
+    promptTimer = window.setTimeout(showPrompt, 2000);
   }
 
   function animateFrame(timestamp) {
@@ -428,7 +441,7 @@
       drawnInLetter = 0;
     }
 
-    showPrompt();
+    schedulePrompt();
   }
 
   function getProgress() {
@@ -451,7 +464,9 @@
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(function () {
       if (entered) return;
-      var progress = finished ? { letter: glyphs.length, fraction: 0 } : getProgress();
+      var progress = (finished || logoComplete)
+        ? { letter: glyphs.length, fraction: 0 }
+        : getProgress();
       window.cancelAnimationFrame(frameId);
       makeGlyphs();
       activeLetter = Math.min(progress.letter, glyphs.length);
@@ -468,7 +483,7 @@
         glyphs.forEach(function (glyph) {
           drawCells(glyph.cells, 0, glyph.cells.length);
         });
-        showPrompt();
+        schedulePrompt();
         return;
       }
 
@@ -494,6 +509,32 @@
       releaseSite();
       if (document.activeElement === enter) enter.blur();
     }, reduceMotion ? 0 : 330);
+  }
+
+  function onBootPointerDown(event) {
+    if (event.pointerType !== "touch") return;
+    var settings = document.getElementById("musicSettings");
+    var panel = document.getElementById("musicSettingsPanel");
+    var onEntryControl = enter.contains(event.target);
+    ignoredTouchPointers[event.pointerId] = Boolean(
+      (settings && settings.contains(event.target)) ||
+      (panel && !panel.hidden && !onEntryControl)
+    );
+  }
+
+  function onBootPointerUp(event) {
+    if (event.pointerType !== "touch") return;
+    var ignored = ignoredTouchPointers[event.pointerId];
+    delete ignoredTouchPointers[event.pointerId];
+    if (ignored || !finished) return;
+
+    var settings = document.getElementById("musicSettings");
+    if (settings && settings.contains(event.target)) return;
+    enterPortfolio();
+  }
+
+  function onBootPointerCancel(event) {
+    delete ignoredTouchPointers[event.pointerId];
   }
 
   function onKeyDown(event) {
@@ -529,20 +570,14 @@
     cleanup();
   }
 
+  boot.addEventListener("pointerdown", onBootPointerDown);
+  boot.addEventListener("pointerup", onBootPointerUp);
+  boot.addEventListener("pointercancel", onBootPointerCancel);
   enter.addEventListener("click", enterPortfolio);
   document.addEventListener("keydown", onKeyDown);
   window.addEventListener("resize", onResize, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("pagehide", onPageHide, { once: true });
-
-  failsafe = window.setTimeout(function () {
-    if (!entered && !finished && root.classList.contains("boot-pending")) {
-      cleanup();
-      root.classList.remove("boot-pending");
-      boot.hidden = true;
-      releaseSite();
-    }
-  }, 15000);
 
   makeGlyphs();
   placeCaret(glyphs[0] && glyphs[0].cells[0]);
