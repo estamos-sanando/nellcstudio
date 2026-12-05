@@ -98,6 +98,12 @@
     })
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (result) {
+        if (result && (result.success === false || result.success === "false")) {
+          throw new Error("El servicio no aceptó el mensaje.");
+        }
         show("ok", "<b>OK</b> · mensaje transmitido. Gracias, te respondemos pronto.");
         form.reset();
       })
