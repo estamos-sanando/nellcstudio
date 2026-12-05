@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CONTACT — valida y prepara un borrador en Gmail u Outlook.
+   CONTACT — valida y permite elegir Gmail u Outlook para el borrador.
    El sitio no envía el correo ni borra los datos del formulario.
    ========================================================================== */
 (function () {
@@ -9,13 +9,10 @@
   if (!form) return;
 
   var statusEl = document.getElementById("formStatus");
-  var btn = document.getElementById("formSubmit");
   var dialog = document.getElementById("contactMailDialog");
   var closeDialog = document.getElementById("contactMailClose");
   var gmailLink = document.getElementById("openGmail");
   var outlookLink = document.getElementById("openOutlook");
-  var fallback = document.getElementById("contactMailFallback");
-  var fallbackLink = document.getElementById("contactMailFallbackLink");
 
   // Dirección pública de contacto configurada por la propietaria.
   var CONTACT_EMAIL = "nellcstudio@gmail.com";
@@ -56,13 +53,7 @@
     statusEl.innerHTML = html;
   }
 
-  function composeLink(base, params) {
-    var url = new URL(base);
-    url.search = new URLSearchParams(params).toString();
-    return url.toString();
-  }
-
-  function prepareDraft() {
+  function getDraft() {
     var values = {
       nombre: fields.nombre.el.value.trim(),
       email: fields.email.el.value.trim(),
@@ -83,34 +74,47 @@
       values.mensaje
     ].join("\n");
 
-    gmailLink.href = composeLink("https://mail.google.com/mail/", {
+    return { subject: subject, body: body };
+  }
+
+  function updateDraftLinks() {
+    var draft = getDraft();
+    var gmailParams = new URLSearchParams({
       view: "cm",
       fs: "1",
       to: CONTACT_EMAIL,
-      su: subject,
-      body: body
+      su: draft.subject,
+      body: draft.body
     });
-    outlookLink.href = composeLink("https://outlook.office.com/mail/deeplink/compose", {
+    var outlookParams = new URLSearchParams({
       to: CONTACT_EMAIL,
-      subject: subject,
-      body: body
+      subject: draft.subject,
+      body: draft.body
     });
-
-    fallback.hidden = true;
-    fallbackLink.removeAttribute("href");
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
-    gmailLink.focus();
+    gmailLink.href = "https://mail.google.com/mail/?" + gmailParams.toString();
+    outlookLink.href = "https://outlook.office.com/mail/deeplink/compose?" +
+      outlookParams.toString();
   }
 
-  function showFallback(event) {
-    fallbackLink.href = event.currentTarget.href;
-    fallback.hidden = false;
+  function validateRequired() {
+    var firstBad = null;
+    Object.keys(fields).forEach(function (name) {
+      if (!check(name) && !firstBad) firstBad = fields[name].el;
+    });
+    if (firstBad) {
+      show("error", "<b>ERR</b> revisá los campos marcados.");
+      firstBad.focus();
+      return false;
+    }
+    return true;
   }
 
-  gmailLink.addEventListener("click", showFallback);
-  outlookLink.addEventListener("click", showFallback);
-
+  form.addEventListener("input", function () {
+    updateDraftLinks();
+  });
+  form.addEventListener("change", function () {
+    updateDraftLinks();
+  });
   closeDialog.addEventListener("click", function () {
     if (typeof dialog.close === "function") dialog.close();
     else dialog.removeAttribute("open");
@@ -127,22 +131,19 @@
     // honeypot: si se completa es un bot → no hacemos nada
     if (form.elements["website"] && form.elements["website"].value) return;
 
-    var firstBad = null;
-    Object.keys(fields).forEach(function (name) {
-      if (!check(name) && !firstBad) firstBad = fields[name].el;
-    });
-    if (firstBad) {
-      show("error", "<b>ERR</b> revisá los campos marcados.");
-      firstBad.focus();
-      return;
-    }
+    if (!validateRequired()) return;
 
     if (!EMAIL_RE.test(CONTACT_EMAIL)) {
-      show("error", "<b>CONFIG</b> · falta configurar el correo real de contacto. No se inventó ninguna dirección y tus datos siguen en el formulario.");
+      show("error", "<b>CONFIG</b> · falta configurar el correo real de contacto.");
       return;
     }
 
-    prepareDraft();
+    updateDraftLinks();
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    gmailLink.focus();
     show("", "elegí Gmail u Outlook. El mensaje todavía no fue enviado.");
   });
+
+  updateDraftLinks();
 })();

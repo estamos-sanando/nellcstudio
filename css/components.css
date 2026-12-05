@@ -429,17 +429,6 @@ a.ext:hover::after { transform: translateX(4px); }
   border-color: var(--pink);
   outline: none;
 }
-.contact-mail-dialog__fallback {
-  margin: 1rem 0 0;
-  color: var(--fg-2);
-  font-size: var(--fs-mono-xs);
-  line-height: 1.6;
-}
-.contact-mail-dialog__fallback a {
-  color: var(--pink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 @media (min-width: 48em) { .form__body { padding: 1.75rem 1.75rem 2rem; } }
 

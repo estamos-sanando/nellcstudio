@@ -43,7 +43,8 @@ function runContactForm() {
   var context = {
     document: { getElementById: node },
     URL: URL,
-    URLSearchParams: URLSearchParams
+    URLSearchParams: URLSearchParams,
+    window: { location: { href: "" } }
   };
   vm.runInNewContext(source, context, { filename: "contact.js" });
 
@@ -55,10 +56,14 @@ function runContactForm() {
 
   var prevented = false;
   form.listeners.submit({ preventDefault: function () { prevented = true; } });
-  return { nodes: nodes, prevented: prevented };
+  return {
+    nodes: nodes,
+    prevented: prevented,
+    location: context.window.location
+  };
 }
 
-test("builds Gmail and Outlook draft URLs with all sample fields encoded", function () {
+test("opens the client selector with complete Gmail and Outlook draft URLs", function () {
   var result = runContactForm();
   var gmail = new URL(result.nodes.openGmail.href);
   var outlook = new URL(result.nodes.openOutlook.href);
@@ -86,11 +91,12 @@ test("builds Gmail and Outlook draft URLs with all sample fields encoded", funct
   assert.equal(outlook.searchParams.get("to"), "nellcstudio@gmail.com");
   assert.equal(outlook.searchParams.get("subject"), "Nuevo contacto desde Nell C Studio");
   assert.equal(outlook.searchParams.get("body"), expectedBody);
-  assert.equal(result.nodes.contactMailDialog.open, true);
   assert.equal(result.nodes.nombre.value, "Ana Pérez");
+  assert.equal(result.nodes.contactMailDialog.open, true);
+  assert.match(result.nodes.formStatus.innerHTML, /elegí Gmail u Outlook/);
 });
 
-test("does not show the chooser when required fields are invalid", function () {
+test("does not show the client selector when required fields are invalid", function () {
   var result = runContactForm();
   result.nodes.contactMailDialog.open = false;
   result.nodes.nombre.value = "";
