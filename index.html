@@ -30,7 +30,9 @@
   <script>
     (function () {
       try {
-        if (!sessionStorage.getItem("nell:ascii-intro:entered")) {
+        var touchExperience = window.matchMedia &&
+          window.matchMedia("(hover: none), (pointer: coarse)").matches;
+        if (touchExperience || !sessionStorage.getItem("nell:ascii-intro:entered")) {
           document.documentElement.classList.add("boot-pending");
         }
       } catch (e) {
@@ -77,14 +79,14 @@
 
 <body id="top">
 
-  <!-- Intro aislada: se muestra únicamente durante la primera entrada de la pestaña. -->
+  <!-- Intro aislada: escritorio una vez por pestaña; experiencia táctil en cada carga. -->
   <div class="boot" id="boot" role="dialog" aria-modal="true" aria-label="Nell C Studio" tabindex="-1">
     <div class="boot__content">
       <canvas class="boot__canvas" id="bootCanvas" role="img" aria-label="Logotipo ASCII generativo de Nell C Studio"></canvas>
       <span class="boot__typing-caret" id="bootTypingCaret" aria-hidden="true">|</span>
       <button class="boot__enter" id="bootEnter" type="button" disabled>
         <span class="boot__enter-desktop">[ PRESS ENTER TO ENTER ]</span>
-        <span class="boot__enter-touch">[ TAP TO ENTER ]</span>
+        <span class="boot__enter-touch">[ TOUCH TO START ]</span>
         <span class="boot__cursor" aria-hidden="true">_</span>
       </button>
     </div>

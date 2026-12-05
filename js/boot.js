@@ -9,6 +9,8 @@
   var content = boot && boot.querySelector(".boot__content");
   var enter = document.getElementById("bootEnter");
   var enteredKey = "nell:ascii-intro:entered";
+  var touchExperience = window.matchMedia &&
+    window.matchMedia("(hover: none), (pointer: coarse)").matches;
   var reduceMotion = window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var ctx = canvas && canvas.getContext("2d");
@@ -33,6 +35,8 @@
   var finished = false;
   var logoComplete = false;
   var entered = false;
+  var touchStarted = false;
+  var lastAnimationTouchAt = 0;
   var ignoredTouchPointers = Object.create(null);
   var siteNodes = [];
   var dpr = 1;
@@ -147,7 +151,7 @@
     window.cancelAnimationFrame(frameId);
     window.clearTimeout(resizeTimer);
     window.clearTimeout(promptTimer);
-    enter.removeEventListener("click", enterPortfolio);
+    enter.removeEventListener("click", onEnterClick);
     boot.removeEventListener("pointerdown", onBootPointerDown);
     boot.removeEventListener("pointerup", onBootPointerUp);
     boot.removeEventListener("pointercancel", onBootPointerCancel);
@@ -364,6 +368,10 @@
     if (entered) return;
     finished = true;
     caret.hidden = true;
+    if (touchExperience) {
+      var touchPrompt = enter.querySelector(".boot__enter-touch");
+      if (touchPrompt) touchPrompt.textContent = "[ TOUCH TO ENTER ]";
+    }
     enter.disabled = false;
     enter.classList.add("is-visible");
     enter.focus({ preventScroll: true });
@@ -374,6 +382,29 @@
     logoComplete = true;
     caret.hidden = true;
     promptTimer = window.setTimeout(showPrompt, 2000);
+  }
+
+  function startTouchExperience() {
+    if (touchStarted || entered) return;
+    touchStarted = true;
+    enter.disabled = true;
+    enter.classList.remove("is-visible");
+    animationStart = performance.now();
+    lastAnimationTouchAt = animationStart;
+    placeCaret(glyphs[0] && glyphs[0].cells[0]);
+    frameId = window.requestAnimationFrame(animateFrame);
+  }
+
+  function skipAnimation() {
+    if (!touchStarted || logoComplete || finished || entered) return;
+    window.cancelAnimationFrame(frameId);
+    glyphs.forEach(function (glyph) {
+      drawCells(glyph.cells, 0, glyph.cells.length);
+    });
+    activeLetter = glyphs.length;
+    drawnInLetter = 0;
+    lastAnimationTouchAt = 0;
+    schedulePrompt();
   }
 
   function animateFrame(timestamp) {
@@ -469,6 +500,12 @@
         : getProgress();
       window.cancelAnimationFrame(frameId);
       makeGlyphs();
+      if (touchExperience && !touchStarted) {
+        activeLetter = 0;
+        drawnInLetter = 0;
+        placeCaret(glyphs[0] && glyphs[0].cells[0]);
+        return;
+      }
       activeLetter = Math.min(progress.letter, glyphs.length);
       drawnInLetter = 0;
       drawCompletedLetters(activeLetter);
@@ -515,10 +552,9 @@
     if (event.pointerType !== "touch") return;
     var settings = document.getElementById("musicSettings");
     var panel = document.getElementById("musicSettingsPanel");
-    var onEntryControl = enter.contains(event.target);
     ignoredTouchPointers[event.pointerId] = Boolean(
       (settings && settings.contains(event.target)) ||
-      (panel && !panel.hidden && !onEntryControl)
+      (panel && !panel.hidden)
     );
   }
 
@@ -526,11 +562,33 @@
     if (event.pointerType !== "touch") return;
     var ignored = ignoredTouchPointers[event.pointerId];
     delete ignoredTouchPointers[event.pointerId];
-    if (ignored || !finished) return;
+    if (ignored) return;
 
     var settings = document.getElementById("musicSettings");
     if (settings && settings.contains(event.target)) return;
-    enterPortfolio();
+    if (!touchExperience) {
+      if (finished) enterPortfolio();
+      return;
+    }
+    if (!touchStarted) {
+      startTouchExperience();
+      return;
+    }
+    if (finished) {
+      enterPortfolio();
+      return;
+    }
+    if (logoComplete) {
+      lastAnimationTouchAt = 0;
+      return;
+    }
+
+    var now = performance.now();
+    if (lastAnimationTouchAt && now - lastAnimationTouchAt <= 400) {
+      skipAnimation();
+      return;
+    }
+    lastAnimationTouchAt = now;
   }
 
   function onBootPointerCancel(event) {
@@ -539,6 +597,7 @@
 
   function onKeyDown(event) {
     if (!root.classList.contains("boot-pending")) return;
+    if (touchExperience) return;
     if (event.key === "Enter") {
       event.preventDefault();
       enterPortfolio();
@@ -557,6 +616,7 @@
       window.cancelAnimationFrame(frameId);
       return;
     }
+    if (touchExperience && !touchStarted) return;
     if (!finished && !entered) {
       var progress = getProgress();
       animationStart = performance.now() -
@@ -566,6 +626,14 @@
     }
   }
 
+  function onEnterClick(event) {
+    if (touchExperience) {
+      event.preventDefault();
+      return;
+    }
+    enterPortfolio();
+  }
+
   function onPageHide() {
     cleanup();
   }
@@ -573,7 +641,7 @@
   boot.addEventListener("pointerdown", onBootPointerDown);
   boot.addEventListener("pointerup", onBootPointerUp);
   boot.addEventListener("pointercancel", onBootPointerCancel);
-  enter.addEventListener("click", enterPortfolio);
+  enter.addEventListener("click", onEnterClick);
   document.addEventListener("keydown", onKeyDown);
   window.addEventListener("resize", onResize, { passive: true });
   document.addEventListener("visibilitychange", onVisibilityChange);
@@ -581,7 +649,14 @@
 
   makeGlyphs();
   placeCaret(glyphs[0] && glyphs[0].cells[0]);
-  /* Mantiene el canvas realmente vacío mientras el cursor parpadea al inicio. */
-  animationStart = 0;
-  frameId = window.requestAnimationFrame(animateFrame);
+  if (touchExperience) {
+    var startPrompt = enter.querySelector(".boot__enter-touch");
+    if (startPrompt) startPrompt.textContent = "[ TOUCH TO START ]";
+    enter.disabled = false;
+    enter.classList.add("is-visible");
+  } else {
+    /* Mantiene el canvas realmente vacío mientras el cursor parpadea al inicio. */
+    animationStart = 0;
+    frameId = window.requestAnimationFrame(animateFrame);
+  }
 })();

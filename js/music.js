@@ -25,6 +25,10 @@
   var muteButton = document.getElementById("musicMute");
   var boot = document.getElementById("boot");
   var enterButton = document.getElementById("bootEnter");
+  var touchIntro = Boolean(boot &&
+    document.documentElement.classList.contains("boot-pending") &&
+    window.matchMedia &&
+    window.matchMedia("(hover: none), (pointer: coarse)").matches);
   var locationSlot = document.querySelector(".topbar__locgroup");
   if (!settings || !toggle || !panel || !volumeInput || !volumeValue || !muteButton) return;
 
@@ -46,10 +50,12 @@
   var panelOpen = false;
   var autoplayBlocked = false;
   var playbackError = null;
+  var userInteracted = false;
+  var lastPointerDownAt = -Infinity;
 
   player.src = MUSIC_CONFIG.source;
   player.preload = "auto";
-  player.autoplay = true;
+  player.autoplay = !touchIntro;
   player.loop = MUSIC_CONFIG.loop;
   player.volume = volume;
   player.muted = muted;
@@ -120,7 +126,20 @@
 
   function onFirstInteraction(event) {
     if (event && event.isTrusted === false) return;
+    userInteracted = true;
     tryPlay(true);
+  }
+
+  function onPointerInteraction(event) {
+    if (event && event.isTrusted === false) return;
+    lastPointerDownAt = performance.now();
+    onFirstInteraction(event);
+  }
+
+  function onClickInteraction(event) {
+    // Pointerdown already used the same trusted gesture; don't issue a second play().
+    if (event.detail > 0 && performance.now() - lastPointerDownAt < 1500) return;
+    onFirstInteraction(event);
   }
 
   function onDocumentKeydown(event) {
@@ -173,14 +192,14 @@
   toggle.addEventListener("click", function () {
     setPanelOpen(!panelOpen, false);
   });
-  document.addEventListener("pointerdown", onFirstInteraction, true);
-  document.addEventListener("click", onFirstInteraction, true);
+  document.addEventListener("pointerdown", onPointerInteraction, true);
+  document.addEventListener("click", onClickInteraction, true);
   document.addEventListener("keydown", onDocumentKeydown, true);
   window.addEventListener("pageshow", function () {
-    tryPlay(false);
+    if (!touchIntro || userInteracted) tryPlay(false);
   });
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) tryPlay();
+    if (!document.hidden && (!touchIntro || userInteracted)) tryPlay();
   });
   document.addEventListener("pointerdown", function (event) {
     if (panelOpen && !settings.contains(event.target)) setPanelOpen(false, false);
@@ -208,8 +227,8 @@
     observer.observe(boot, { attributes: true, attributeFilter: ["hidden"] });
   }
 
-  // Autoplay is attempted immediately; if blocked, the first user action retries.
-  tryPlay();
+  // Desktop attempts autoplay on load; touch intro waits for an actual user gesture.
+  if (!touchIntro) tryPlay();
 
   window.NellMusic = Object.freeze({
     audio: player,

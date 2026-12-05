@@ -1,5 +1,8 @@
 /* Intro ASCII aislada: solo se activa mientras #boot está pendiente. */
-.boot { display: none; }
+.boot {
+  display: none;
+  touch-action: manipulation;
+}
 
 .boot-pending { overflow: hidden; }
 
