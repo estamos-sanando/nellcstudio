@@ -25,16 +25,15 @@
         slug: "no-te-rindas",
         layout: "transmedia-game",
         title: "NO TE RINDAS",
-        category: "GAMIFICATION / TRANSMEDIA / GAME DESIGN",
+        category: "GAMIFICATION / GAME DESIGN",
         year: "",
-        tagline: "Videojuego runner pixel art + extensión editorial en fanzine.",
+        tagline: "Videojuego runner pixel art para el navegador, accesible desde cualquier dispositivo.",
         description: [
-          "No te rindas es una experiencia interactiva desarrollada para incentivar la continuidad académica y reflexionar sobre las dificultades que atraviesan los estudiantes durante su trayectoria universitaria.",
-          "Es un videojuego runner pixel art diseñado para ejecutarse directamente desde el navegador del celular, con acceso mediante un enlace o código QR.",
-          "El proyecto combina una experiencia digital con una dimensión analógica y editorial: un fanzine que funciona como pieza de comunicación y punto de acceso al videojuego."
+          "«No te rindas» es un videojuego runner pixel art desarrollado para incentivar la continuidad académica y reflexionar sobre las dificultades que atraviesan los estudiantes durante su trayectoria universitaria.",
+          "Es una experiencia interactiva que se ejecuta directamente desde el navegador web y puede jugarse desde cualquier dispositivo, incluyendo computadoras, tablets y celulares, sin necesidad de descargar ni instalar aplicaciones."
         ],
         problem:
-          "Sostener la continuidad en los estudios universitarios implica atravesar obstáculos cotidianos y desmotivación. El desafío fue transformar esa experiencia en una propuesta lúdica, cercana y accesible desde el celular.",
+          "Sostener la continuidad en los estudios universitarios implica atravesar obstáculos cotidianos y desmotivación. El desafío fue transformar esa experiencia en una propuesta lúdica, cercana y accesible desde cualquier dispositivo con navegador web.",
         processTitle: "OBJETIVOS Y PROCESO",
         process: [
           "Diseño conceptual y dirección creativa.",
@@ -42,35 +41,18 @@
           "Diseño de experiencia interactiva.",
           "Diseño de universo visual pixel art.",
           "Desarrollo de videojuego para navegador.",
-          "Articulación entre soporte físico y digital.",
-          "Estrategia de comunicación transmedia.",
-          "Diseño de una experiencia accesible desde dispositivos móviles."
+          "Diseño de una experiencia accesible desde cualquier dispositivo mediante la web."
         ],
-        bridge: {
-          label: "Articulación transmedia entre el videojuego y el fanzine",
-          left: {
-            tag: "EXPERIENCIA DIGITAL",
-            title: "Videojuego runner",
-            sub: "pixel art · navegador móvil (link / QR)"
-          },
-          connector: "COMUNICACIÓN TRANSMEDIA",
-          right: {
-            tag: "DIMENSIÓN ANALÓGICA",
-            title: "Fanzine editorial",
-            sub: "pieza impresa · punto de acceso"
-          }
-        },
-        role: "Dirección creativa, game design, diseño de experiencia interactiva y estrategia transmedia.",
+        role: "Dirección creativa, game design y diseño de experiencia interactiva.",
         methodology: [
           "Investigación",
           "Conceptualización",
           "Game design",
-          "Diseño narrativo",
-          "Comunicación transmedia"
+          "Diseño narrativo"
         ],
         toolkit: ["HTML", "CSS", "JavaScript"],
         media: {
-          fileLabel: "NOTERINDAS.EXE · PIXEL ART RUNNER · MOBILE WEB",
+          fileLabel: "NOTERINDAS.EXE · PIXEL ART RUNNER · WEB BROWSER",
           heroImage: {
             src: "Proyectos/noterindas.png",
             alt: "Captura del videojuego pixel art No te rindas en el campus universitario, mostrando al personaje junto a la máquina expendedora y los edificios Teatro Universidad, Biblioteca y Medios de Comunicación.",
@@ -353,8 +335,8 @@
         year: "",
         duration: "01:24",
         description:
-          "[ DESCRIPCIÓN POR COMPLETAR ]",
-        role: "[ POR COMPLETAR ]",
+          "Spot publicitario de concientización para la campaña «DonaxVida». Edición y postproducción con CapCut.",
+        role: "Dirección creativa, guión y edición.",
         toolkit: [],
         video: {
           src: "Proyectos/SPOTDONAXVIDA.mp4",
