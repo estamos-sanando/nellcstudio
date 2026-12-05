@@ -344,8 +344,8 @@
             </a>
           </div>
 
-          <!-- La persona elige su cliente de correo; el sitio nunca envía el mensaje. -->
-          <form class="form reveal" id="contactForm" method="post" action="#" novalidate>
+          <!-- Formulario estático: prepara un borrador en el cliente de correo del visitante. -->
+          <form class="form reveal" id="contactForm" novalidate>
             <div class="term__bar" aria-hidden="true">
               <span class="term__dots"><i></i><i></i><i></i></span>
               <span>transmit.exe</span>
@@ -408,10 +408,14 @@
               </p>
               <div class="contact-mail-dialog__actions">
                 <a class="contact-mail-dialog__option mono" id="openGmail"
-                  target="_blank" rel="noopener noreferrer">[ OPEN GMAIL ]</a>
+                  target="_blank" rel="noopener noreferrer">[ GMAIL ]</a>
                 <a class="contact-mail-dialog__option mono" id="openOutlook"
-                  target="_blank" rel="noopener noreferrer">[ OPEN OUTLOOK ]</a>
+                  target="_blank" rel="noopener noreferrer">[ OUTLOOK ]</a>
               </div>
+              <p class="contact-mail-dialog__fallback mono" id="contactMailFallback" hidden>
+                Si no se abrió una pestaña, <a id="contactMailFallbackLink" target="_blank"
+                  rel="noopener noreferrer">abrí el servicio seleccionado aquí</a>.
+              </p>
             </div>
           </dialog>
         </div>

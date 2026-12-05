@@ -10,11 +10,15 @@
 
   var statusEl = document.getElementById("formStatus");
   var btn = document.getElementById("formSubmit");
-  var LABEL = btn.textContent;
   var dialog = document.getElementById("contactMailDialog");
   var closeDialog = document.getElementById("contactMailClose");
   var gmailLink = document.getElementById("openGmail");
   var outlookLink = document.getElementById("openOutlook");
+  var fallback = document.getElementById("contactMailFallback");
+  var fallbackLink = document.getElementById("contactMailFallbackLink");
+
+  // Dirección pública de contacto configurada por la propietaria.
+  var CONTACT_EMAIL = "nellcstudio@gmail.com";
 
   var fields = {
     nombre: { el: form.elements["nombre"], err: document.getElementById("e-name") },
@@ -54,13 +58,11 @@
 
   function composeLink(base, params) {
     var url = new URL(base);
-    Object.keys(params).forEach(function (key) {
-      url.searchParams.set(key, params[key]);
-    });
+    url.search = new URLSearchParams(params).toString();
     return url.toString();
   }
 
-  function prepareDraft(recipient) {
+  function prepareDraft() {
     var values = {
       nombre: fields.nombre.el.value.trim(),
       email: fields.email.el.value.trim(),
@@ -70,32 +72,44 @@
     };
     var subject = "Nuevo contacto desde Nell C Studio";
     var body = [
+      "NUEVO CONTACTO — NELL C STUDIO",
+      "",
       "Nombre: " + values.nombre,
       "Email: " + values.email,
-      "Empresa: " + (values.organizacion || "—"),
+      "Empresa u organización: " + (values.organizacion || "—"),
       "Tipo de proyecto: " + (values.tipo || "—"),
       "",
-      "Mensaje:",
+      "MENSAJE:",
       values.mensaje
     ].join("\n");
 
     gmailLink.href = composeLink("https://mail.google.com/mail/", {
       view: "cm",
       fs: "1",
-      to: recipient,
+      to: CONTACT_EMAIL,
       su: subject,
       body: body
     });
     outlookLink.href = composeLink("https://outlook.office.com/mail/deeplink/compose", {
-      to: recipient,
+      to: CONTACT_EMAIL,
       subject: subject,
       body: body
     });
 
+    fallback.hidden = true;
+    fallbackLink.removeAttribute("href");
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
     gmailLink.focus();
   }
+
+  function showFallback(event) {
+    fallbackLink.href = event.currentTarget.href;
+    fallback.hidden = false;
+  }
+
+  gmailLink.addEventListener("click", showFallback);
+  outlookLink.addEventListener("click", showFallback);
 
   closeDialog.addEventListener("click", function () {
     if (typeof dialog.close === "function") dialog.close();
@@ -123,34 +137,12 @@
       return;
     }
 
-    btn.disabled = true;
-    btn.textContent = "[ PREPARING... ]";
-    show("", "preparing mail options...");
+    if (!EMAIL_RE.test(CONTACT_EMAIL)) {
+      show("error", "<b>CONFIG</b> · falta configurar el correo real de contacto. No se inventó ninguna dirección y tus datos siguen en el formulario.");
+      return;
+    }
 
-    fetch("/api/contact-links", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: "{}"
-    })
-      .then(function (r) {
-        if (!r.ok) throw new Error("No se pudieron preparar las opciones.");
-        return r.json();
-      })
-      .then(function (result) {
-        if (!result || result.success !== true ||
-            typeof result.recipient !== "string" ||
-            !EMAIL_RE.test(result.recipient.trim())) {
-          throw new Error("No se pudieron preparar las opciones.");
-        }
-        prepareDraft(result.recipient.trim());
-        show("", "elegí Gmail u Outlook. El mensaje todavía no fue enviado.");
-      })
-      .catch(function () {
-        show("error", "<b>ERR</b> · no pudimos preparar el correo. Tus datos siguen en el formulario.");
-      })
-      .then(function () {
-        btn.disabled = false;
-        btn.textContent = LABEL;
-      });
+    prepareDraft();
+    show("", "elegí Gmail u Outlook. El mensaje todavía no fue enviado.");
   });
 })();
